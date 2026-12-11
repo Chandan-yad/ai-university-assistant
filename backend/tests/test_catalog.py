@@ -1,11 +1,14 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
 
+from sqlalchemy import inspect, text
+
 from app.db.session import Base
 from app.models import Program, Subject, User
 from app.seed import make_teacher, seed_catalog
-from tests.conftest import new_client, register
+from tests.conftest import TEST_URL, engine, new_client, register
 
 
 def test_programs_is_public(client):
@@ -71,13 +74,11 @@ def test_make_teacher_changes_role(db, client):
     assert db.query(User).one().role == "teacher"
 
 
-def test_migrations_create_every_model_table(tmp_path):
-    db_file = tmp_path / "m.db"
-    env = {"DATABASE_URL": f"sqlite:///{db_file}", "PATH": ""}
+def test_migrations_create_every_model_table():
+    with engine.begin() as conn:  # start from an empty schema so every migration really runs
+        conn.execute(text("DROP SCHEMA public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
     backend = Path(__file__).resolve().parents[1]
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"],
-                   cwd=backend, env=env, check=True)
-    import sqlite3
-
-    tables = {r[0] for r in sqlite3.connect(db_file).execute("select name from sqlite_master")}
-    assert set(Base.metadata.tables) <= tables
+                   cwd=backend, env={**os.environ, "DATABASE_URL": TEST_URL}, check=True)
+    assert set(Base.metadata.tables) <= set(inspect(engine).get_table_names())

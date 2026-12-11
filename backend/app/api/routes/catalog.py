@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user, require_role
 from app.db.session import get_db
 from app.models import Program, Subject, TeacherSubject, User
+from app.services.access import can_see_subject
 
 router = APIRouter(tags=["catalog"])
 
@@ -43,14 +44,6 @@ class SubjectDetail(SubjectOut):
     units: list[UnitOut]
 
 
-def _can_view(db: Session, user: User, subject: Subject) -> bool:
-    if user.role == "student":
-        return (user.program_id, user.semester) == (subject.program_id, subject.semester)
-    if user.role == "teacher":
-        return db.get(TeacherSubject, (user.id, subject.id)) is not None
-    return user.role == "admin"
-
-
 @router.get("/programs", response_model=list[ProgramOut])
 def programs(db: Session = Depends(get_db)):
     # Public: the registration form needs it before the user has an account.
@@ -71,7 +64,7 @@ def subject_detail(
 ):
     subject = db.get(Subject, subject_id)
     # 404 (not 403) when not allowed, so ids of other courses aren't revealed.
-    if subject is None or not _can_view(db, user, subject):
+    if subject is None or not can_see_subject(db, user, subject.id):
         raise HTTPException(404, "Subject not found")
     return subject
 

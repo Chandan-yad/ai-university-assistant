@@ -3,8 +3,17 @@ import os
 # Comma-separated origins allowed to call the API from a browser.
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 
-# Postgres in Docker/prod (postgresql+psycopg://...); local SQLite file for quick dev.
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./dev.db")
+# Postgres with the pgvector extension (see docker-compose.yml: `docker compose up db`).
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "postgresql+psycopg://aiua:change-me@localhost:5432/aiua"
+)
+
+# Uploaded files live here (a shared volume in Docker; S3 later).
+STORAGE_DIR = os.getenv("STORAGE_DIR", "./storage")
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+
+# Must match the embedding model: bge-small-en-v1.5 and the test "fake" embedder are 384-d.
+EMBEDDING_DIM = 384
 
 _DEV_SECRET = "dev-only-change-me-dev-only-change-me"
 JWT_SECRET = os.getenv("JWT_SECRET", _DEV_SECRET)

@@ -5,8 +5,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
 COPY alembic alembic
 COPY alembic.ini .
-RUN useradd -m app && chown -R app /srv
+# /data holds uploads and the embedding model cache; compose mounts a shared volume there.
+RUN useradd -m app && mkdir -p /data/uploads /data/models && chown -R app /srv /data
+ENV STORAGE_DIR=/data/uploads FASTEMBED_CACHE_PATH=/data/models
 USER app
 EXPOSE 8000
 # Apply migrations, then serve. Seed the catalog once with: docker compose exec api python -m app.seed
+# The worker service overrides this command with `python -m app.worker`.
 CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]

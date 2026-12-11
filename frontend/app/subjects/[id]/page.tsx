@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, type SubjectDetail } from "../../lib/api";
+import Resources from "./resources";
 
 export default function SubjectPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,6 +44,7 @@ export default function SubjectPage() {
               </ul>
             </section>
           ))}
+          <Resources subjectId={subject.id} />
         </>
       )}
     </main>

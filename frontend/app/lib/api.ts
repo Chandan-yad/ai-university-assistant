@@ -7,12 +7,13 @@ export class ApiError extends Error {
   }
 }
 
-// Calls the backend through the /api proxy. Pass `body` to send a JSON POST.
-export async function api<T>(path: string, body?: unknown): Promise<T> {
+// Calls the backend through the /api proxy. Pass `body` to POST (JSON, or FormData for uploads).
+export async function api<T>(path: string, body?: unknown, method?: string): Promise<T> {
+  const isForm = body instanceof FormData;
   const res = await fetch(`/api${path}`, {
-    method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    method: method ?? (body === undefined ? "GET" : "POST"),
+    headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -27,3 +28,13 @@ export type User = { id: number; email: string; role: string };
 export type Subject = { id: number; code: string; name: string; semester: number };
 export type Unit = { id: number; number: number; title: string; topics: { id: number; title: string }[] };
 export type SubjectDetail = Subject & { units: Unit[] };
+export type Resource = {
+  id: number;
+  title: string;
+  kind: string;
+  visibility: string;
+  status: "pending" | "processing" | "ready" | "failed";
+  error: string | null;
+  mine: boolean;
+};
+export type Hit = { chunk_id: number; title: string; page: number | null; text: string };
