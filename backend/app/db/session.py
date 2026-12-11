@@ -3,8 +3,7 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import DATABASE_URL
 
-_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, connect_args=_args)
+engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 
