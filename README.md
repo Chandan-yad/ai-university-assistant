@@ -59,6 +59,14 @@ Upload (`POST /resources`) validates the file, stores it and marks it `pending`.
 
 Supported now: PDF and TXT. DOCX/PPTX (via LibreOffice) and OCR for scanned PDFs are not built yet.
 
+## Past papers and practice (M4)
+
+When a teacher uploads a file of kind **Previous-year paper**, the worker also splits it into questions (numbering, sub-parts, marks from "(10)" or "10 x 3 = 30") and attaches each to the closest syllabus topic by embedding similarity. Topics then show **Asked before** (1-2 questions) or **Frequently asked** (3+). Private papers never become questions: other students would see them.
+
+Opening a topic's **Practise** page generates up to 3 questions from the subject's *official* notes, once, and stores them as **pending**: students see them labelled "not yet reviewed", and the subject's teachers approve or reject them at `/review/<subject id>` (rejected ones disappear; the same screen can reject a badly extracted past-paper question). A student's answer is graded by the model against a model answer and the score is clamped to the question's marks. Generation and grading count against the same `DAILY_TOKEN_LIMIT` as the assistant.
+
+Known limits: extraction is rule-based, so two-column or scanned papers come out badly (teachers can reject the junk); model answers are AI-written and not teacher-reviewed; topic mapping got 12 of 14 hand-written questions right with the real model, and a question below similarity 0.5 stays unmapped instead of being guessed.
+
 ## Roles
 
 Everyone who signs up is a **student**. To make someone a teacher (they must register first):

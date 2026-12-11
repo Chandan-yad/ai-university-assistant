@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, ApiError, type SubjectDetail } from "../../lib/api";
+import { api, ApiError, type SubjectDetail, type User } from "../../lib/api";
 import AskPanel from "../../ask-panel";
 import Resources from "./resources";
 
@@ -12,8 +12,10 @@ export default function SubjectPage() {
   const router = useRouter();
   const [subject, setSubject] = useState<SubjectDetail | null>(null);
   const [error, setError] = useState("");
+  const [me, setMe] = useState<User | null>(null);
 
   useEffect(() => {
+    api<User>("/auth/me").then(setMe, () => {});
     api<SubjectDetail>(`/subjects/${id}`)
       .then(setSubject)
       .catch((err) => {
@@ -40,11 +42,26 @@ export default function SubjectPage() {
               </h2>
               <ul className="mt-2 list-disc pl-5 text-zinc-700">
                 {u.topics.map((t) => (
-                  <li key={t.id}>{t.title}</li>
+                  <li key={t.id}>
+                    {t.title}{" "}
+                    {t.badge && (
+                      <span className="rounded border px-1 text-xs text-amber-600">
+                        {t.badge === "frequent" ? "Frequently asked" : "Asked before"} · {t.pyq_count}
+                      </span>
+                    )}{" "}
+                    <Link href={`/practice/${t.id}`} className="text-sm underline">
+                      Practise
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </section>
           ))}
+          {me?.role === "teacher" && (
+            <Link href={`/review/${subject.id}`} className="underline">
+              Review practice questions
+            </Link>
+          )}
           <AskPanel subjectId={subject.id} />
           <Resources subjectId={subject.id} />
         </>

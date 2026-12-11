@@ -1,5 +1,6 @@
 """Turn an uploaded file into searchable chunks (extract -> chunk -> embed -> store)."""
 
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 
@@ -8,8 +9,10 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Chunk, Resource
-from app.services import storage
+from app.services import pyq, storage
 from app.services.embeddings import embed_passages
+
+log = logging.getLogger(__name__)
 
 CHUNK_CHARS = 900  # about 200 tokens: small enough to cite precisely
 MIN_CHARS = 20
@@ -100,6 +103,11 @@ def process(db: Session, resource_id: int) -> None:
             for (page, text), vec in zip(chunks, vectors, strict=True)
         )
         resource.status, resource.error = "ready", None
+        try:
+            with db.begin_nested():  # a question-extraction bug must not make the paper unsearchable
+                pyq.extract(db, resource, pages)
+        except Exception:
+            log.exception("Question extraction failed for resource %s", resource.id)
     except Exception as exc:  # noqa: BLE001 - one bad file must not stop the worker
         db.rollback()
         resource = db.get(Resource, resource_id)

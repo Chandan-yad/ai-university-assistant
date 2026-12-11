@@ -26,7 +26,7 @@ export async function api<T>(path: string, body?: unknown, method?: string): Pro
 
 export type User = { id: number; email: string; role: string };
 export type Subject = { id: number; code: string; name: string; semester: number };
-export type Unit = { id: number; number: number; title: string; topics: { id: number; title: string }[] };
+export type Unit = { id: number; number: number; title: string; topics: { id: number; title: string; pyq_count: number; badge: "frequent" | "asked" | null }[] };
 export type SubjectDetail = Subject & { units: Unit[] };
 export type Resource = {
   id: number;
@@ -47,3 +47,15 @@ export type Answer = {
   citations: Citation[];
   suggestions: string[];
 };
+export type Question = {
+  id: number;
+  source: "pyq" | "generated";
+  exam: string | null;
+  number: string | null;
+  text: string;
+  marks: number | null;
+  status: "approved" | "pending" | "rejected";
+};
+export type Practice = { topic_id: number; subject_id: number; topic: string; unit: string; questions: Question[] };
+export type AttemptResult = { score: number; max_score: number; feedback: string; model_answer: string | null };
+export type TeacherQuestion = Question & { model_answer: string | null };

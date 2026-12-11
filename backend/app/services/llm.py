@@ -4,6 +4,7 @@ anthropic (default): Claude via the official SDK; credentials come from the envi
 (`ant auth login` or ANTHROPIC_API_KEY). fake: deterministic, for tests and offline dev.
 """
 
+import json
 import logging
 import re
 from dataclasses import dataclass
@@ -52,9 +53,22 @@ def _anthropic(system: str, user: str) -> LLMResult:
 
 
 def _fake(system: str, user: str) -> LLMResult:
-    """Quotes the first source and cites it, so the whole pipeline can run without a model."""
+    """Deterministic stand-in. Quotes the first source; answers each TASK the way the real model would."""
     match = re.search(r'<source id="1"[^>]*>(.*?)</source>', user, re.DOTALL)
-    text = f"According to the notes: {match.group(1).strip()[:150]} [1]" if match else "I don't know."
+    quote = match.group(1).strip()[:150] if match else ""
+    if "TASK: GENERATE" in system:
+        text = json.dumps([
+            {"question": f"Explain with an example: {quote[:60]}", "marks": 5, "model_answer": quote or "n/a"}
+            for _ in range(3)
+        ])
+    elif "TASK: GRADE" in system:
+        marks = int(re.search(r"Marks: (\d+)", user).group(1))
+        words = len(re.search(r"<student_answer>(.*?)</student_answer>", user, re.DOTALL).group(1).split())
+        text = json.dumps({"score": marks if words >= 10 else marks / 2, "feedback": "Fake grader feedback."})
+    elif "TASK: MODEL_ANSWER" in system:
+        text = f"Model answer: {quote}"
+    else:
+        text = f"According to the notes: {quote} [1]" if match else "I don't know."
     return LLMResult(text, (len(system) + len(user)) // 4, len(text) // 4)
 
 
