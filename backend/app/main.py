@@ -1,8 +1,20 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import ai, auth, catalog, health, practice, resources, search
+from app.api.routes import (
+    ai,
+    auth,
+    catalog,
+    health,
+    practice,
+    progress,
+    resources,
+    search,
+)
+from app.core import sentry
 from app.core.config import CORS_ORIGINS
+
+sentry.init()  # before the app is built, so its integrations see the FastAPI app
 
 app = FastAPI(title="AI University Assistant")
 app.add_middleware(
@@ -19,3 +31,4 @@ app.include_router(resources.router)
 app.include_router(search.router)
 app.include_router(ai.router)
 app.include_router(practice.router)
+app.include_router(progress.router)

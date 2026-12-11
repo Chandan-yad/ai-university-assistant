@@ -4,6 +4,7 @@ import logging
 import sys
 import time
 
+from app.core import sentry
 from app.db.session import SessionLocal
 from app.services.ingest import claim_next, process
 
@@ -25,4 +26,5 @@ def run(once: bool = False, poll_seconds: float = 2.0) -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
+    sentry.init()
     run(once="--once" in sys.argv)

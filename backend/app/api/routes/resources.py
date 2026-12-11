@@ -13,7 +13,7 @@ from fastapi import (
     UploadFile,
 )
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user
@@ -96,6 +96,13 @@ def upload(
         unit = db.get(Unit, unit_id)
         if unit is None or unit.subject_id != subject_id:
             raise HTTPException(422, "Unit does not belong to that subject")
+
+    if visibility == "private":
+        # shortcut: counts files, not bytes (each is already capped at MAX_UPLOAD_BYTES); add a size column if abused
+        owned = db.scalar(select(func.count()).where(
+            Resource.owner_id == user.id, Resource.visibility == "private"))
+        if owned >= config.MAX_PRIVATE_FILES:
+            raise HTTPException(429, f"You can keep {config.MAX_PRIVATE_FILES} private files. Delete one first.")
 
     filename = os.path.basename(file.filename or "")[:200]
     ext = os.path.splitext(filename)[1].lower()
