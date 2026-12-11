@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     Computed,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     String,
@@ -147,3 +148,37 @@ class AiMessage(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
+
+
+class Question(Base):
+    """An exam question: extracted from an official past paper, or generated from the notes."""
+
+    __tablename__ = "questions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id"), index=True)
+    topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id"), index=True)
+    resource_id: Mapped[int | None] = mapped_column(ForeignKey("resources.id", ondelete="CASCADE"))
+    source: Mapped[str] = mapped_column(String(12))  # "pyq" | "generated"
+    exam: Mapped[str | None] = mapped_column(String(200))  # the paper's title
+    page: Mapped[int | None]
+    number: Mapped[str | None] = mapped_column(String(20))  # as printed, e.g. "2a"
+    text: Mapped[str] = mapped_column(Text)
+    marks: Mapped[int | None]
+    model_answer: Mapped[str | None] = mapped_column(Text)  # written by the AI, shown after an attempt
+    # "approved" | "pending" (AI-generated, not yet reviewed by a teacher) | "rejected"
+    status: Mapped[str] = mapped_column(String(10), default="pending", index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Attempt(Base):
+    __tablename__ = "attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True)
+    answer: Mapped[str] = mapped_column(Text)
+    score: Mapped[float] = mapped_column(Float)
+    max_score: Mapped[int]
+    feedback: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

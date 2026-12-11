@@ -37,6 +37,7 @@ def search(
     unit_id: int | None = None,
     limit: int = 8,
     resource_id: int | None = None,
+    official_only: bool = False,
 ) -> list[Hit]:
     allowed = [Resource.status == "ready", visible_resources(user)]
     if subject_id is not None:
@@ -45,6 +46,8 @@ def search(
         allowed.append(Chunk.unit_id == unit_id)
     if resource_id is not None:
         allowed.append(Chunk.resource_id == resource_id)
+    if official_only:  # for content stored and shown to everyone, never a student's private file
+        allowed.append(Resource.visibility == "official")
 
     base = select(Chunk.id).join(Resource, Resource.id == Chunk.resource_id).where(*allowed)
 
