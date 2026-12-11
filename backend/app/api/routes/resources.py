@@ -2,7 +2,16 @@ import os
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+)
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -25,6 +34,7 @@ class ResourceOut(BaseModel):
 
     id: int
     title: str
+    filename: str
     kind: str
     visibility: str
     subject_id: int | None
@@ -123,6 +133,25 @@ def list_resources(
 @router.get("/{resource_id}", response_model=ResourceOut)
 def get_resource(resource_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return _out(_get_visible(db, user, resource_id), user)
+
+
+MEDIA_TYPES = {".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8"}
+
+
+@router.get("/{resource_id}/file")
+def get_file(resource_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """The original file, for the reader. Same visibility rule as everything else."""
+    resource = _get_visible(db, user, resource_id)
+    ext = os.path.splitext(resource.object_key)[1]
+    try:
+        data = storage.read(resource.object_key)
+    except FileNotFoundError:
+        raise HTTPException(404, "File is missing") from None
+    return Response(
+        data,
+        media_type=MEDIA_TYPES[ext],
+        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 @router.post("/{resource_id}/retry", response_model=ResourceOut)

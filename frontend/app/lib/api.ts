@@ -31,6 +31,7 @@ export type SubjectDetail = Subject & { units: Unit[] };
 export type Resource = {
   id: number;
   title: string;
+  filename: string;
   kind: string;
   visibility: string;
   status: "pending" | "processing" | "ready" | "failed";
@@ -38,3 +39,11 @@ export type Resource = {
   mine: boolean;
 };
 export type Hit = { chunk_id: number; title: string; page: number | null; text: string };
+export type Citation = { n: number; resource_id: number; title: string; page: number | null; text: string };
+export type Answer = {
+  message_id: number;
+  answer: string;
+  grounded: boolean;
+  citations: Citation[];
+  suggestions: string[];
+};

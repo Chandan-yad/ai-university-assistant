@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    JSON,
+    Boolean,
     Computed,
     DateTime,
     ForeignKey,
@@ -124,4 +126,24 @@ class Chunk(Base):
             postgresql_using="hnsw",
             postgresql_ops={"embedding": "vector_cosine_ops"},
         ),
+    )
+
+
+class AiMessage(Base):
+    """One assistant exchange: kept for feedback review and to meter each user's daily token use."""
+
+    __tablename__ = "ai_messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    citations: Mapped[list] = mapped_column(JSON, default=list)
+    grounded: Mapped[bool] = mapped_column(Boolean)  # False = we answered "not enough evidence"
+    model: Mapped[str | None] = mapped_column(String(60))
+    input_tokens: Mapped[int] = mapped_column(default=0)
+    output_tokens: Mapped[int] = mapped_column(default=0)
+    rating: Mapped[int | None]  # 1 = helpful, -1 = not helpful
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
     )

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, catalog, health, resources, search
+from app.api.routes import ai, auth, catalog, health, resources, search
 from app.core.config import CORS_ORIGINS
 
 app = FastAPI(title="AI University Assistant")
@@ -17,3 +17,4 @@ app.include_router(auth.router)
 app.include_router(catalog.router)
 app.include_router(resources.router)
 app.include_router(search.router)
+app.include_router(ai.router)

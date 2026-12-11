@@ -36,7 +36,22 @@ Backend tests need Postgres with pgvector (hybrid search uses it), and use a fak
       -e POSTGRES_DB=aiua_test pgvector/pgvector:pg17
     cd backend && pytest
 
-CI runs the same against a service container.
+CI runs the same against a service container. Tests never call a real model (`LLM_PROVIDER=fake`).
+
+## The assistant (M3)
+
+`POST /ai/ask` retrieves the best chunks the student is allowed to see (same filter as search), sends them to Claude as numbered `<source>` blocks, and verifies the answer: citation numbers the model invented are removed, and an answer with no valid citation is replaced by "I couldn't find this in the study material". If nothing relevant is retrieved (no exact keyword match and cosine similarity below `MIN_SIMILARITY`) the model is not called at all, so off-topic questions cost nothing. Document text is passed as untrusted data and the model is told never to follow instructions inside it.
+
+Set `ANTHROPIC_API_KEY` in `.env` (or run `ant auth login` outside Docker); `LLM_MODEL` defaults to `claude-haiku-5-5`. Each student has a `DAILY_TOKEN_LIMIT` (429 when reached) and every answer can be rated 👍/👎. Without a key the API answers 503; `LLM_PROVIDER=fake` runs the pipeline offline.
+
+The reader (`/read/<id>`) shows the original file next to a panel that answers from that file only and knows which page you are on. The page jump uses the browser's built-in PDF viewer, so the app cannot read the page you scroll to: type it in the box, or click a citation.
+
+### Retrieval eval
+
+    cd backend && python -m eval.run            # prints hit@1, hit@5, refusal rates
+    python -m eval.run --check                  # CI: fails if worse than eval/baseline.json
+
+It rebuilds a throwaway database (the name must end in `_test` or `_eval`) from `eval/corpus/` with the real embedding model and checks `eval/questions.json`. Retrieval only, so it costs nothing. The starter set is 16 questions over 3 short documents: a regression guard, not a quality claim. Grow it with real notes and past-paper questions before trusting the numbers.
 
 ## How uploads work
 

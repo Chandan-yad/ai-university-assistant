@@ -2,6 +2,7 @@ import os
 
 # Must be set before the app is imported: tests use the deterministic fake embedder.
 os.environ["EMBEDDING_PROVIDER"] = "fake"
+os.environ["LLM_PROVIDER"] = "fake"  # never call a real model from tests
 
 import pymupdf
 import pytest
