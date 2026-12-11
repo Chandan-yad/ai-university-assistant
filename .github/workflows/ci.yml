@@ -52,6 +52,7 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # a normal build takes ~2 min; fail fast if a runner hangs
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
