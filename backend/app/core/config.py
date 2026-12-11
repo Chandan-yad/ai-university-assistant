@@ -25,3 +25,12 @@ ALLOWED_EMAIL_DOMAIN = os.getenv("ALLOWED_EMAIL_DOMAIN", "").lower()
 
 if COOKIE_SECURE and JWT_SECRET == _DEV_SECRET:
     raise RuntimeError("Set JWT_SECRET when COOKIE_SECURE=true (production)")
+
+# --- AI assistant
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "anthropic")  # "anthropic" | "fake" (tests, offline dev)
+LLM_MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")  # cheap and fast; set claude-opus-5-5 for max quality
+# Cosine similarity (bge-small) below which we answer "not enough evidence" without calling the LLM.
+# Measured on a tiny sample: irrelevant queries ~0.44, relevant 0.64-0.77. Tune with the eval set.
+MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.55"))
+# Per-user cap on LLM tokens per UTC day (input + output). Keeps a public deployment's bill bounded.
+DAILY_TOKEN_LIMIT = int(os.getenv("DAILY_TOKEN_LIMIT", "60000"))

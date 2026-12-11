@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, type Hit, type Resource, type User } from "../../lib/api";
 
@@ -106,8 +107,14 @@ export default function Resources({ subjectId }: { subjectId: number }) {
               </div>
               {r.error && <div className="text-sm text-red-600">{r.error}</div>}
             </div>
-            {r.mine && (
-              <div className="flex gap-3 text-sm">
+            <div className="flex gap-3 text-sm">
+              {r.status === "ready" && (
+                <Link href={`/read/${r.id}`} className="underline">
+                  Open
+                </Link>
+              )}
+              {r.mine && (
+                <>
                 {r.status === "failed" && (
                   <button onClick={() => act(`/resources/${r.id}/retry`, {})} className="underline">
                     Retry
@@ -116,8 +123,9 @@ export default function Resources({ subjectId }: { subjectId: number }) {
                 <button onClick={() => act(`/resources/${r.id}`, undefined, "DELETE")} className="underline">
                   Delete
                 </button>
-              </div>
-            )}
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>

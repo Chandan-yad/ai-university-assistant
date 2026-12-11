@@ -25,6 +25,8 @@ class Hit:
     page: int | None
     text: str
     score: float
+    similarity: float  # cosine similarity to the query, 0..1 (higher is closer)
+    keyword: bool  # every query word occurs in this chunk (a strong match on its own)
 
 
 def search(
@@ -34,12 +36,15 @@ def search(
     subject_id: int | None = None,
     unit_id: int | None = None,
     limit: int = 8,
+    resource_id: int | None = None,
 ) -> list[Hit]:
     allowed = [Resource.status == "ready", visible_resources(user)]
     if subject_id is not None:
         allowed.append(Resource.subject_id == subject_id)
     if unit_id is not None:
         allowed.append(Chunk.unit_id == unit_id)
+    if resource_id is not None:
+        allowed.append(Chunk.resource_id == resource_id)
 
     base = select(Chunk.id).join(Resource, Resource.id == Chunk.resource_id).where(*allowed)
 
@@ -49,10 +54,9 @@ def search(
         .order_by(func.ts_rank_cd(Chunk.tsv, tsq).desc(), Chunk.id)
         .limit(CANDIDATES)
     ).all()
+    qvec = embed_query(query)
     semantic_ids = db.scalars(
-        base.order_by(Chunk.embedding.cosine_distance(embed_query(query)), Chunk.id).limit(
-            CANDIDATES
-        )
+        base.order_by(Chunk.embedding.cosine_distance(qvec), Chunk.id).limit(CANDIDATES)
     ).all()
 
     scores: dict[int, float] = {}
@@ -64,13 +68,41 @@ def search(
         return []
 
     rows = db.execute(
-        select(Chunk, Resource.title)
+        select(Chunk, Resource.title, Chunk.embedding.cosine_distance(qvec))
         .join(Resource, Resource.id == Chunk.resource_id)
         .where(Chunk.id.in_(top))
     ).all()
-    by_id = {chunk.id: (chunk, title) for chunk, title in rows}
+    by_id = {chunk.id: (chunk, title, dist) for chunk, title, dist in rows}
+    keyword_set = set(keyword_ids)
     return [
-        Hit(cid, by_id[cid][0].resource_id, by_id[cid][1], by_id[cid][0].page,
-            by_id[cid][0].text, scores[cid])
+        Hit(
+            chunk_id=cid,
+            resource_id=by_id[cid][0].resource_id,
+            title=by_id[cid][1],
+            page=by_id[cid][0].page,
+            text=by_id[cid][0].text,
+            score=scores[cid],
+            similarity=1.0 - float(by_id[cid][2]),
+            keyword=cid in keyword_set,
+        )
         for cid in top
+    ]
+
+
+def page_chunks(db: Session, user: User, resource_id: int, page: int) -> list[Hit]:
+    """Chunks of one page of a file the user can see (the reader's "current page" context)."""
+    rows = db.execute(
+        select(Chunk, Resource.title)
+        .join(Resource, Resource.id == Chunk.resource_id)
+        .where(
+            Resource.status == "ready",
+            visible_resources(user),
+            Chunk.resource_id == resource_id,
+            Chunk.page == page,
+        )
+        .order_by(Chunk.id)
+    ).all()
+    return [
+        Hit(c.id, c.resource_id, title, c.page, c.text, score=0.0, similarity=1.0, keyword=True)
+        for c, title in rows
     ]

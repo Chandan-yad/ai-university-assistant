@@ -1,0 +1,26 @@
+{
+  "answerable": [
+    {"q": "What is the order in which a stack removes elements?", "doc": "data-structures", "contains": "last in, first out"},
+    {"q": "Why does a circular queue waste less space than a plain array queue?", "doc": "data-structures", "contains": "circular queue"},
+    {"q": "What goes wrong when you insert sorted keys into a binary search tree?", "doc": "data-structures", "contains": "skewed tree"},
+    {"q": "Which traversal prints a BST in ascending order?", "doc": "data-structures", "contains": "Inorder traversal"},
+    {"q": "How do we deal with two keys landing on the same hash index?", "doc": "data-structures", "contains": "Chaining"},
+    {"q": "When does quicksort degrade to quadratic time?", "doc": "data-structures", "contains": "n squared"},
+    {"q": "What problem does forwarding solve in a processor pipeline?", "doc": "computer-organization", "contains": "forwarding"},
+    {"q": "Formula for average memory access time", "doc": "computer-organization", "contains": "miss penalty"},
+    {"q": "Difference between direct mapped and set associative cache placement", "doc": "computer-organization", "contains": "Set associative mapping"},
+    {"q": "How can a device move data to memory without the CPU copying every word?", "doc": "computer-organization", "contains": "DMA"},
+    {"q": "Which addressing mode is best for walking through an array?", "doc": "computer-organization", "contains": "Indexed mode"},
+    {"q": "How many subsets does a set of n elements have?", "doc": "discrete-structures", "contains": "power set"},
+    {"q": "What properties make a relation an equivalence relation?", "doc": "discrete-structures", "contains": "equivalence relation"},
+    {"q": "Which kind of function has an inverse?", "doc": "discrete-structures", "contains": "bijection"},
+    {"q": "When does a connected graph have an Euler circuit?", "doc": "discrete-structures", "contains": "Euler circuit"},
+    {"q": "How many edges does a tree with n vertices have?", "doc": "discrete-structures", "contains": "n minus one edges"}
+  ],
+  "off_topic": [
+    "recipe for butter chicken",
+    "who won the cricket world cup in 2011",
+    "how do I apply for a passport",
+    "what is the capital of Australia"
+  ]
+}

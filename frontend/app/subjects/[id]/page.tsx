@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, type SubjectDetail } from "../../lib/api";
+import AskPanel from "../../ask-panel";
 import Resources from "./resources";
 
 export default function SubjectPage() {
@@ -44,6 +45,7 @@ export default function SubjectPage() {
               </ul>
             </section>
           ))}
+          <AskPanel subjectId={subject.id} />
           <Resources subjectId={subject.id} />
         </>
       )}
