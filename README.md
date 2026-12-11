@@ -67,6 +67,14 @@ Opening a topic's **Practise** page generates up to 3 questions from the subject
 
 Known limits: extraction is rule-based, so two-column or scanned papers come out badly (teachers can reject the junk); model answers are AI-written and not teacher-reviewed; topic mapping got 12 of 14 hand-written questions right with the real model, and a question below similarity 0.5 stays unmapped instead of being guessed.
 
+## Launch checklist (M5)
+
+- **Progress:** `/progress` shows questions asked, practice answers, topics weakest first and today's AI use against `DAILY_TOKEN_LIMIT`. New students see a short "Get started" card on the subjects page.
+- **Caps:** `DAILY_TOKEN_LIMIT` per student per day, and `MAX_PRIVATE_FILES` (30) private files per student; each file is already limited to 20 MB. Teachers' official uploads are not capped.
+- **Errors:** set `SENTRY_DSN` to turn on Sentry for the API and worker. Requests, cookies, users and local variables are stripped before sending, so only the exception and stack trace leave the server. The frontend has no Sentry yet.
+- **Backups:** `scripts/backup.sh` dumps the database and the uploads volume into `./backups` and keeps 14 days (`KEEP_DAYS`); run it from cron. `scripts/restore-check.sh` loads the newest dump into a scratch database and counts rows, so run it now and then: an untested backup is a hope. Backups stay on the same machine, so copy `./backups` somewhere else too.
+- **Weekly numbers:** `docker compose exec api python -m app.metrics --days 7` prints active students, assistant questions, share of grounded answers, 👍/👎, practice attempts, average score and tokens.
+
 ## Roles
 
 Everyone who signs up is a **student**. To make someone a teacher (they must register first):

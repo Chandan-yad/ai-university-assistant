@@ -59,3 +59,19 @@ export type Question = {
 export type Practice = { topic_id: number; subject_id: number; topic: string; unit: string; questions: Question[] };
 export type AttemptResult = { score: number; max_score: number; feedback: string; model_answer: string | null };
 export type TeacherQuestion = Question & { model_answer: string | null };
+export type Progress = {
+  asked: number;
+  attempts: number;
+  tokens_used_today: number;
+  daily_token_limit: number;
+  topics: {
+    topic_id: number;
+    topic: string;
+    subject_code: string;
+    attempts: number;
+    average_percent: number;
+    best_percent: number;
+    last_attempt: string;
+  }[];
+  recent: { question: string; score: number; max_score: number; created_at: string }[];
+};

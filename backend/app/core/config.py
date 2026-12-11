@@ -34,3 +34,7 @@ LLM_MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")  # cheap and fast; set cl
 MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.55"))
 # Per-user cap on LLM tokens per UTC day (input + output). Keeps a public deployment's bill bounded.
 DAILY_TOKEN_LIMIT = int(os.getenv("DAILY_TOKEN_LIMIT", "60000"))
+
+# --- launch safety
+MAX_PRIVATE_FILES = int(os.getenv("MAX_PRIVATE_FILES", "30"))  # per student; teachers are not capped
+SENTRY_DSN = os.getenv("SENTRY_DSN", "")  # empty = error tracking off
