@@ -13,6 +13,6 @@ RUN useradd -m app && mkdir -p /data/uploads /data/models && chown -R app /srv /
 ENV STORAGE_DIR=/data/uploads FASTEMBED_CACHE_PATH=/data/models
 USER app
 EXPOSE 8000
-# Apply migrations, then serve. Seed the catalog once with: docker compose exec api python -m app.seed
-# The worker service overrides this command with `python -m app.worker`.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Apply migrations, add any catalog subjects that are missing (idempotent, so every update brings new subjects),
+# then serve. The worker service overrides this command with `python -m app.worker`.
+CMD ["sh", "-c", "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"]

@@ -31,7 +31,7 @@ export default function Nav() {
         <div className="flex items-center gap-1 text-sm">
           {me ? (
             <>
-              {me.role !== "student" && <span className="chip mr-1 capitalize">{me.role}</span>}
+              <span className="chip mr-1 capitalize" title="Your role">{me.role}</span>
               <Link href="/subjects" className="btn-ghost border-transparent bg-transparent">Subjects</Link>
               <Link href="/progress" className="btn-ghost border-transparent bg-transparent">Progress</Link>
               <button onClick={logout} className="btn-ghost">Log out</button>
