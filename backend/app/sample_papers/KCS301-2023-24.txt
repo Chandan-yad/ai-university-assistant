@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS301 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Define an abstract data type and give one example.
+b. Differentiate between time complexity and space complexity.
+c. Write the address formula of an element in a two dimensional array stored in row major order.
+d. What is a collision in hashing? Name two methods to resolve it.
+e. Differentiate between breadth first search and depth first search.
+f. What are stack overflow and stack underflow?
+g. Define a circular queue and state its advantage over a linear queue.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Explain Big Oh, Big Omega and Big Theta notations with examples.
+b. Write an algorithm to insert a node at the beginning and at the end of a singly linked list.
+c. Sort the sequence 25, 17, 31, 13, 2 using quick sort and show every pass.
+d. Explain Dijkstra's algorithm and find the shortest paths in a weighted graph.
+e. Convert the infix expression (A + B) * C - D / E to postfix and evaluate it using a stack.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Explain binary search with an algorithm and derive its time complexity.
+b. Explain the representation of a sparse matrix and write an algorithm to add two sparse matrices.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Explain Prim's algorithm for a minimum cost spanning tree with a suitable example.
+b. Explain the Tower of Hanoi problem and write a recursive solution for it.

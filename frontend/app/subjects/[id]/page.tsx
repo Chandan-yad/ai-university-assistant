@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, ApiError, type SubjectDetail, type User } from "../../lib/api";
+import { api, ApiError, isStaff, type SubjectDetail, type User } from "../../lib/api";
 import AskPanel from "../../ask-panel";
 import Resources from "./resources";
 
@@ -37,7 +37,7 @@ export default function SubjectPage() {
               <span className="chip">{subject.code}</span>
               <h1 className="mt-1 text-2xl font-bold">{subject.name}</h1>
             </div>
-            {me?.role === "teacher" && (
+            {isStaff(me) && (
               <Link href={`/review/${subject.id}`} className="btn-ghost">
                 Review practice questions
               </Link>

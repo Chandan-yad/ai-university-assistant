@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS303 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Define an equivalence relation with an example.
+b. What is a bijective function?
+c. Define a group and give an example.
+d. State Lagrange's theorem.
+e. What is a tautology? Give an example.
+f. State De Morgan's laws for sets.
+g. State the pigeonhole principle.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Prove by mathematical induction that the sum of the first n odd numbers is n squared.
+b. Prove that every subgroup of a cyclic group is cyclic.
+c. Simplify the Boolean function F(A,B,C,D) = sum of minterms (0, 1, 2, 5, 8, 9, 10) using a Karnaugh map.
+d. Show that the premises p implies q, q implies r and p together imply r.
+e. Explain inorder, preorder and postorder traversal of a binary tree with an example.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Explain a lattice and show that every chain is a distributive lattice.
+b. Explain the properties of relations with examples and draw the Hasse diagram of a partial order.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Solve the recurrence relation a(n) = 3 a(n-1) with a(0) = 2 and explain generating functions.
+b. Explain Euler and Hamiltonian paths and state the condition for an Euler circuit.

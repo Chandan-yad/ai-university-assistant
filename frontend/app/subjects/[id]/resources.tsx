@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { api, type Hit, type Resource, type User } from "../../lib/api";
+import { api, isStaff, type Hit, type Resource, type User } from "../../lib/api";
 
 const STATUS_STYLE: Record<Resource["status"], string> = {
   pending: "text-muted",
@@ -39,7 +39,7 @@ export default function Resources({ subjectId }: { subjectId: number }) {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    f.set("visibility", me?.role === "teacher" ? "official" : "private");
+    f.set("visibility", isStaff(me) ? "official" : "private");
     f.set("subject_id", String(subjectId));
     setError("");
     try {
@@ -70,7 +70,7 @@ export default function Resources({ subjectId }: { subjectId: number }) {
     }
   }
 
-  const official = me?.role === "teacher";
+  const official = isStaff(me);
 
   return (
     <section className="flex flex-col gap-4">
