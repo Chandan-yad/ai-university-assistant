@@ -69,3 +69,30 @@ def test_email_domain_restriction(client, monkeypatch):
     monkeypatch.setattr(auth, "ALLOWED_EMAIL_DOMAIN", "kiet.edu")
     assert register(client, "a@gmail.com").status_code == 403
     assert register(client, "a@kiet.edu").status_code == 201
+
+
+def test_each_portal_only_lets_its_own_role_in(client, db):
+    from app import seed
+    from tests.conftest import PASSWORD, new_client, register
+
+    register(client, "stu@example.com")
+    boss = new_client(db)
+    register(boss, "boss@example.com")
+    seed.make_admin(db, "boss@example.com")
+
+    def login(email, portal):
+        c = new_client(db)
+        r = c.post("/auth/login", json={"email": email, "password": PASSWORD, "portal": portal})
+        return r, c
+
+    r, c = login("stu@example.com", "student")
+    assert r.status_code == 200 and c.get("/auth/me").status_code == 200
+    r, c = login("stu@example.com", "admin")
+    assert r.status_code == 403 and "student login" in r.json()["detail"]
+    assert c.get("/auth/me").status_code == 401  # no cookie was set
+    r, _ = login("boss@example.com", "teacher")
+    assert r.status_code == 403 and "admin login" in r.json()["detail"]
+    assert login("boss@example.com", "admin")[0].status_code == 200
+    # a wrong password never reveals which portal the account belongs to
+    bad = new_client(db).post("/auth/login", json={"email": "boss@example.com", "password": "wrong-pass-1", "portal": "student"})
+    assert bad.status_code == 401

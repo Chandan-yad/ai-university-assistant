@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { api, ApiError, isStaff, type SubjectDetail, type User } from "../../lib/api";
+import { api, ApiError, homeFor, isStaff, type SubjectDetail, type User } from "../../lib/api";
 import AskPanel from "../../ask-panel";
 import { Icon, Skeleton, subjectLook } from "../../ui";
 import Resources from "./resources";
@@ -41,7 +41,7 @@ function SubjectView() {
 
   return (
     <main className="page">
-      <Link href="/subjects" className="back"><Icon name="left" size={16} /> All subjects</Link>
+      <Link href={homeFor(me?.role)} className="back"><Icon name="left" size={16} /> {isStaff(me) ? "Dashboard" : "All subjects"}</Link>
       {error && <p role="alert" className="error">{error}</p>}
       {!subject && !error && <Skeleton className="h-36" />}
       {subject && look && (

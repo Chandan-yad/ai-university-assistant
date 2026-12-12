@@ -1,0 +1,24 @@
+SAMPLE PAPER KNC302 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. What is a variable in Python?
+b. Differentiate between while and for loops.
+c. What is the use of the continue statement?
+d. What is a tuple?
+e. What does readlines return?
+f. Name one use of pandas.
+g. What is a widget in Tkinter?
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Explain the operators of Python with examples.
+b. Write programs using nested loops to print a pattern and a multiplication table.
+c. Explain string operations with examples such as split, join and replace.
+d. Explain the file modes and the methods read, write and writelines with examples.
+e. Explain how matplotlib draws a line plot and a bar plot.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Explain the pass, continue and break statements with examples.
+b. Write a Python program that checks whether a number is prime.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Explain dictionaries and write a program that counts the frequency of each word.
+b. Explain the pack and grid layout managers of Tkinter.

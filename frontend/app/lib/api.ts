@@ -26,6 +26,20 @@ export async function api<T>(path: string, body?: unknown, method?: string): Pro
 
 export type User = { id: number; email: string; role: string; semester?: number };
 export const isStaff = (u: User | null) => u?.role === "teacher" || u?.role === "admin";
+export type Role = "student" | "teacher" | "admin";
+// Each role has its own login tab and its own home page.
+export const ROLE_LABEL: Record<Role, string> = { student: "Student", teacher: "Faculty", admin: "Admin" };
+export const homeFor = (role?: string) => (role === "teacher" ? "/faculty" : role === "admin" ? "/admin" : "/subjects");
+export type AdminUser = { id: number; email: string; role: Role; semester: number | null; subjects: string[] };
+export type Overview = {
+  students: number;
+  teachers: number;
+  admins: number;
+  subjects: number;
+  files: number;
+  files_failed: number;
+  questions_pending: number;
+};
 export type Subject = { id: number; code: string; name: string; semester: number };
 export type Unit = { id: number; number: number; title: string; topics: { id: number; title: string; pyq_count: number; badge: "frequent" | "asked" | null }[] };
 export type SubjectDetail = Subject & { units: Unit[] };

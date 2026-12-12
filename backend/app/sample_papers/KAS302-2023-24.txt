@@ -1,0 +1,24 @@
+SAMPLE PAPER KAS302 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Form a partial differential equation by eliminating a and b from z = ax + by + ab.
+b. Write the auxiliary equations of Lagrange's linear equation.
+c. State the one dimensional wave equation.
+d. Define skewness.
+e. State the mean and variance of a binomial distribution.
+f. What is a level of significance?
+g. Write the range of the correlation coefficient.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Solve the equation yz p + zx q = xy using Lagrange's method.
+b. Solve the one dimensional heat equation by separation of variables.
+c. Fit a straight line to a given set of five points by least squares.
+d. A Poisson distribution has mean 2; find the probability of at most two events.
+e. Explain the chi-square test for goodness of fit with an example.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Solve p squared + q squared = 1 using Charpit's method.
+b. Explain Laplace's equation and solve it by separation of variables.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Find the correlation coefficient and the regression lines for a given table of data.
+b. Explain the t test for the mean of a small sample with an example.

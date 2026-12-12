@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
@@ -28,6 +30,11 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     email: EmailStr
     password: str = Field(max_length=128)
+    # Which login page was used. When given, the account must have that role.
+    portal: Literal["student", "teacher", "admin"] | None = None
+
+
+PORTAL_NAME = {"student": "student", "teacher": "faculty", "admin": "admin"}
 
 
 class UserOut(BaseModel):
@@ -80,6 +87,9 @@ def login(body: LoginIn, response: Response, db: Session = Depends(get_db)):
     ok = verify_password(body.password, user.password_hash if user else DUMMY_HASH)
     if not (user and ok):
         raise HTTPException(401, "Wrong email or password")
+    if body.portal and body.portal != user.role:  # said only after the password was right
+        name = PORTAL_NAME[user.role]
+        raise HTTPException(403, f"Wrong login for this account. Use the {name} login.")
     _login(response, user)
     return user
 

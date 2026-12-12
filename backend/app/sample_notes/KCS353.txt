@@ -1,0 +1,19 @@
+SAMPLE NOTES for KCS353 Discrete Structure and Logic Lab. Written to try out the app; not official AKTU material. Replace with the real lab manual.
+
+Experiment: Digital ICs and truth tables of logic gates
+Common gate ICs are 7408 (AND), 7432 (OR), 7404 (NOT), 7400 (NAND), 7402 (NOR) and 7486 (XOR). The data sheet gives the pin diagram, supply voltage of 5 V and the logic levels. The truth table of each gate is checked by applying all input combinations and noting the output with an LED. NAND and NOR are universal gates because any other gate can be built from them.
+
+Experiment: Boolean function in SOP and POS form
+A sum of products (SOP) form ORs the product terms for which the function is 1; a product of sums (POS) form ANDs the sum terms for which the function is 0. A minterm is a product that contains every variable once and a maxterm is a sum that contains every variable once. The function is simplified with a Karnaugh map and then built from gates.
+
+Experiment: State tables of flip-flops
+An RS flip-flop sets when S = 1 and resets when R = 1; S = R = 1 is not allowed. A JK flip-flop removes that case: J = K = 1 toggles the output. A T flip-flop toggles when T = 1 and holds when T = 0. A D flip-flop copies D to the output on the clock edge. Each state table gives the next state Q+ for every input and present state.
+
+Experiment: Decoder, encoder, multiplexer and demultiplexer
+A decoder turns an n-bit code into one of 2 to the power n outputs. An encoder does the reverse and a priority encoder gives the highest-numbered active input. A 4:1 multiplexer chooses one of four inputs using two select lines. A 1:4 demultiplexer sends one input to one of four outputs using two select lines.
+
+Experiment: 4-bit parallel adder using the 7483 IC
+The 7483 adds two 4-bit numbers A and B and a carry in C0, giving a 4-bit sum S and a carry out C4. Connecting XOR gates to B with a mode input turns the adder into a subtractor using two's complement.
+
+Experiment: Synchronous and asynchronous counters
+A 4-bit asynchronous (ripple) counter chains JK flip-flops with J = K = 1, each clocked by the output of the one before it, so the clock does not reach all stages at the same time. A 4-bit synchronous counter applies the same clock to every flip-flop and uses gates to decide when each one toggles, so it is faster and has no ripple delay. A 4-bit counter counts through 16 states.

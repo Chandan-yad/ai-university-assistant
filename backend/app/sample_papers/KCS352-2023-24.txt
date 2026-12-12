@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS352 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Write the sum and carry equations of a half adder.
+b. What is a Gray code and why is it used?
+c. How many outputs does a 3-8 decoder have?
+d. What is the select line count of an 8x1 multiplexer?
+e. Write the excitation table of a T flip-flop.
+f. What are the four common status flags of an ALU?
+g. Differentiate between hardwired and microprogrammed control.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Design a full adder using two half adders and draw its truth table.
+b. Design a binary to Gray code converter for four bits using logic gates.
+c. Implement a 4x1 multiplexer using gates and verify its truth table.
+d. Design an 8-bit register system with four registers and a common bus.
+e. Design an 8-bit arithmetic logic unit that adds, subtracts, ANDs and ORs.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Design a 3-8 line decoder and verify it with LEDs.
+b. Write the excitation tables of the JK and D flip-flops and explain each row.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Draw the data path for a register transfer description and list its control signals.
+b. Explain the design of a simple instruction set computer with a control unit and data path.

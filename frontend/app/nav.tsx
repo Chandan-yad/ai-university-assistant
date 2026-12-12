@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, isStaff, type User } from "./lib/api";
+import { api, homeFor, ROLE_LABEL, type Role, type User } from "./lib/api";
 import { Icon, type IconName } from "./ui";
 
 const ROLE_STYLE: Record<string, string> = {
@@ -28,17 +28,18 @@ export default function Nav() {
     router.replace("/login");
   }
 
+  // Every role has its own home; only students have Progress.
   const links: { href: string; label: string; icon: IconName }[] = [
-    { href: "/subjects", label: isStaff(me) ? "Dashboard" : "Subjects", icon: "home" },
-    ...(isStaff(me) ? [] : [{ href: "/progress", label: "Progress", icon: "chart" as IconName }]),
+    { href: homeFor(me?.role), label: me?.role === "student" ? "Subjects" : "Dashboard", icon: "home" },
+    ...(me?.role === "student" ? [{ href: "/progress", label: "Progress", icon: "chart" as IconName }] : []),
   ];
-  const active = (href: string) => pathname === href || (href === "/subjects" && pathname.startsWith("/subjects"));
+  const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
     <>
       <header className="sticky top-0 z-20 border-b bg-card/80 backdrop-blur-xl">
         <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <Link href={me ? "/subjects" : "/"} className="flex items-center gap-2.5 font-bold tracking-tight">
+          <Link href={me ? homeFor(me.role) : "/"} className="flex items-center gap-2.5 font-bold tracking-tight">
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-2 text-xs font-extrabold text-brand-fg shadow-sm">
               AU
             </span>
@@ -63,8 +64,8 @@ export default function Nav() {
                   </Link>
                 ))}
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-bold capitalize ${ROLE_STYLE[me.role] ?? ROLE_STYLE.student}`} title="Your role">
-                {me.role}
+              <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${ROLE_STYLE[me.role] ?? ROLE_STYLE.student}`} title="Your role">
+                {ROLE_LABEL[me.role as Role] ?? me.role}
               </span>
               <span
                 className="grid h-9 w-9 place-items-center rounded-full bg-brand-soft text-sm font-bold uppercase text-brand"

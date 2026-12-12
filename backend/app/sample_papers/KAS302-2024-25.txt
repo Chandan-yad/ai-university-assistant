@@ -1,0 +1,24 @@
+SAMPLE PAPER KAS302 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Define a partial differential equation and its order.
+b. Name the three standard PDEs of physics.
+c. Define kurtosis.
+d. What is a random variable?
+e. State two properties of the normal curve.
+f. What is a null hypothesis?
+g. Define the method of least squares.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Solve x p + y q = z using Lagrange's method.
+b. Solve the one dimensional wave equation for a string fixed at both ends.
+c. Fit a parabola to a given set of data by least squares.
+d. In a binomial distribution with n = 6 and p = 0.5 find the probability of exactly four successes.
+e. Explain the z test for large samples with an example.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Form a PDE by eliminating an arbitrary function from z = f(x + y).
+b. Explain the steps of Charpit's method.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Find the first four moments about the mean for a given frequency table.
+b. Explain the chi-square test of independence of attributes with an example.

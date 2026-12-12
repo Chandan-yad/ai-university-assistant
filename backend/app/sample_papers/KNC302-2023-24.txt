@@ -1,0 +1,24 @@
+SAMPLE PAPER KNC302 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. What is the use of indentation in Python?
+b. Differentiate between a list and a tuple.
+c. What is the output of 7 // 2 and 7 % 2?
+d. What does the break statement do?
+e. Name two modes of the open function.
+f. What is a dictionary key?
+g. What is the use of the seek method?
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Explain the numeric data types of Python with examples.
+b. Explain if, elif and else with a program to find the largest of three numbers.
+c. Explain list slicing and write a program to reverse a list.
+d. Write a Python program to read a file line by line and count its words.
+e. Explain the use of numpy arrays with an example.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Explain the for loop with range, a string and a dictionary with examples.
+b. Explain the else part of a loop with an example.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Explain functions with default and keyword arguments and a recursive example.
+b. Write a Tkinter program with a label, an entry and a button.

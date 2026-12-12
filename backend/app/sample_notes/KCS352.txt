@@ -1,0 +1,22 @@
+SAMPLE NOTES for KCS352 Computer Organization Lab. Written to try out the app; not official AKTU material. Replace with the real lab manual.
+
+Experiment: Half adder and full adder using logic gates
+A half adder adds two bits: sum = A XOR B and carry = A AND B. A full adder adds two bits and a carry in: sum = A XOR B XOR Cin and carry out = AB + Cin(A XOR B). A full adder can be made from two half adders and an OR gate.
+
+Experiment: Binary to Gray and Gray to binary conversion
+In Gray code only one bit changes between neighbouring numbers. To convert binary to Gray, the most significant bit is copied and every other Gray bit is the XOR of two neighbouring binary bits. To convert Gray to binary, the most significant bit is copied and every other binary bit is the XOR of the previous binary bit and the current Gray bit.
+
+Experiment: 3-8 line decoder and multiplexers
+A 3-8 decoder has three inputs and eight outputs; exactly one output is high for each input combination, built from AND gates and inverters. A 4x1 multiplexer selects one of four data inputs with two select lines; an 8x1 multiplexer uses three select lines. A multiplexer can also implement any Boolean function.
+
+Experiment: Excitation tables of flip-flops
+An excitation table lists the input needed to move a flip-flop from the present state Q to the next state Q+. For a D flip-flop D equals Q+. For a T flip-flop T = Q XOR Q+. For a JK flip-flop 0 to 0 needs J = 0 and K = X, 0 to 1 needs J = 1, 1 to 0 needs K = 1 and 1 to 1 needs K = 0 with J = X, where X means do not care.
+
+Experiment: 8-bit input/output system with four 8-bit registers
+Four 8-bit registers are built from D flip-flops with a load line each. A 2-bit address chooses the register that loads the data on the input bus, and a multiplexer chooses which register drives the output bus. A load only happens on the clock edge when its enable line is high.
+
+Experiment: 8-bit arithmetic logic unit
+The ALU takes two 8-bit operands and a select code and performs addition, subtraction, AND, OR and XOR. Subtraction adds the two's complement of the second operand. The status flags are carry, zero, sign and overflow.
+
+Experiment: Data path, control unit and a simple instruction set computer
+A data path is the set of registers, buses and the ALU. The control unit produces the control signals that move data along it in each step of the instruction cycle: fetch, decode and execute. A hardwired control unit uses gates and a counter, while a microprogrammed control unit reads control words from a control memory. A simple instruction set computer joins a program counter, instruction register, memory, data path and control unit.

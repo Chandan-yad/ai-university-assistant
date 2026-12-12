@@ -17,6 +17,7 @@ Edit `.env`:
 
 - `POSTGRES_PASSWORD` and `JWT_SECRET` (`python3 -c "import secrets; print(secrets.token_urlsafe(48))"`)
 - `DOMAIN=study.example.com` and `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` (uncomment both)
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD` (the first admin)
 - `ANTHROPIC_API_KEY`, and `ALLOWED_EMAIL_DOMAIN=kiet.edu` if only college emails may register
 - `SENTRY_DSN` if you use Sentry
 
@@ -24,11 +25,10 @@ Then:
 
     docker compose up -d --build
     # the catalog (AKTU CSE semester 3, check your scheme, see README) is added by the api container on every start
-    docker compose exec api python -m app.seed teacher you@kiet.edu KCS301 KCS302 KCS303
-    docker compose exec api python -m app.seed notes you@kiet.edu        # optional: sample notes until real ones are uploaded
-    docker compose exec api python -m app.seed papers you@kiet.edu       # optional: sample past papers (practice questions and badges)
+    # the first admin (ADMIN_EMAIL / ADMIN_PASSWORD in .env) and sample notes and papers for every subject are added too
 
-Register on the site first, then run the teacher command for that email. Check `https://<domain>/api/health`.
+Log in from the **Admin** tab with `ADMIN_EMAIL` and `ADMIN_PASSWORD` (set both in `.env` before the first start; use a long password). In *Admin dashboard > People* create the faculty accounts and tick their subjects. Faculty log in from the **Faculty** tab; students sign up themselves. Check `https://<domain>/api/health`.
+Set `LOAD_SAMPLE_MATERIAL=false` once you have real notes (an admin can delete the sample files from each subject page; they come back on restart while it is `true`).
 
 ## Backups
 

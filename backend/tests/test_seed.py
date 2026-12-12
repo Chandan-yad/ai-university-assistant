@@ -1,7 +1,8 @@
 import pytest
 
 from app import seed
-from app.models import Question, Resource, Subject, Topic, Unit
+from app.api.routes.admin import SYSTEM_EMAIL
+from app.models import Question, Resource, Subject, Topic, Unit, User
 from app.services import pyq
 from tests.conftest import (
     new_client,
@@ -12,7 +13,7 @@ from tests.conftest import (
     teacher_client,
 )
 
-SAMPLED = {"KCS301", "KCS302", "KCS303"}  # the subjects that have sample notes and papers
+THEORY = {"KCS301", "KCS302", "KCS303"}  # the five-unit theory papers
 
 
 def test_aktu_catalog_is_well_formed():
@@ -23,13 +24,13 @@ def test_aktu_catalog_is_well_formed():
         assert all(topics for _, topics in units), code
         assert len(titles) == len(set(titles)), f"duplicate topic in {code}"  # topic mapping needs distinct titles
         assert all(len(t) <= 120 for t in titles)
-    assert all(len(units) == 5 for code, (_, units) in seed.AKTU_CATALOG.items() if code in SAMPLED)  # five-unit theory
+    assert all(len(units) == 5 for code, (_, units) in seed.AKTU_CATALOG.items() if code in THEORY)
 
 
 def test_every_sample_file_belongs_to_a_catalog_subject():
     notes = {p.stem for p in seed.SAMPLE_NOTES.glob("*.txt")}
     papers = {p.stem.split("-")[0] for p in seed.SAMPLE_PAPERS.glob("*.txt")}
-    assert notes == papers == SAMPLED
+    assert notes == papers == set(seed.AKTU_CATALOG)  # every subject has sample notes and papers
     for path in [*seed.SAMPLE_NOTES.glob("*.txt"), *seed.SAMPLE_PAPERS.glob("*.txt")]:
         assert path.read_text().startswith("SAMPLE")  # nobody should mistake these for official material
 
@@ -48,7 +49,7 @@ def test_seeding_the_real_catalog_is_idempotent_and_leaves_the_sample_alone(db):
 def test_sample_notes_are_uploaded_once_indexed_and_searchable(client, db):
     seed.seed_catalog(db, seed.AKTU_CATALOG)
     teacher_client(db, "t@example.com", codes=("KCS301",))
-    assert seed.load_sample_notes(db, "t@example.com") == 3
+    assert seed.load_sample_notes(db, "t@example.com") == 9
     assert seed.load_sample_notes(db, "t@example.com") == 0  # running it twice adds nothing
     run_worker(db)
     assert {r.status for r in db.query(Resource)} == {"ready"}
@@ -72,11 +73,11 @@ def test_sample_papers_become_approved_questions_and_badges(client, db, monkeypa
     monkeypatch.setattr(pyq, "TOPIC_MIN_SIM", 0.0)  # the fake embedder is only a bag of words
     seed.seed_catalog(db, seed.AKTU_CATALOG)
     teacher_client(db, "t@example.com", codes=("KCS301", "KCS302", "KCS303"))
-    assert seed.load_sample_papers(db, "t@example.com") == 6
+    assert seed.load_sample_papers(db, "t@example.com") == 18
     assert seed.load_sample_papers(db, "t@example.com") == 0  # idempotent
     run_worker(db)
     assert {r.status for r in db.query(Resource)} == {"ready"}
-    for code in SAMPLED:
+    for code in seed.AKTU_CATALOG:
         questions = db.query(Question).join(Subject, Subject.id == Question.subject_id).filter(Subject.code == code)
         # every paper has 7 short answers, 5 long answers and 2 x 2 long questions; each paper is read separately
         assert questions.count() == 2 * 16, code
@@ -97,3 +98,28 @@ def test_admin_can_list_and_review_everything_but_a_plain_user_cannot_become_one
     assert admin.get(f"/teacher/questions?subject_id={subject_id(db, 'KCS301')}&status=pending").status_code == 200
     with pytest.raises(SystemExit):
         seed.make_admin(db, "nobody@example.com")
+
+
+def test_every_subject_gets_sample_files_from_the_system_account_once(client, db):
+    seed.seed_catalog(db, seed.AKTU_CATALOG)
+    assert seed.load_samples_as_system(db) == 27  # 9 notes and 18 papers
+    assert seed.load_samples_as_system(db) == 0  # restarting the API adds nothing
+    owners = {r.owner_id for r in db.query(Resource)}
+    assert len(owners) == 1
+    system = db.get(User, owners.pop())
+    assert system.email == SYSTEM_EMAIL and system.role == "teacher"
+    # nobody can log in as it, whatever they try
+    assert client.post("/auth/login", json={"email": SYSTEM_EMAIL, "password": "x" * 12}).status_code in {401, 422}
+
+
+def test_first_admin_is_created_once_and_keeps_a_changed_password(client, db):
+    seed.ensure_admin(db, "boss@example.com", "first-password-1")
+    assert client.post("/auth/login", json={"email": "boss@example.com", "password": "first-password-1",
+                                            "portal": "admin"}).status_code == 200
+    user = db.query(User).filter_by(email="boss@example.com").one()
+    old_hash = user.password_hash
+    seed.ensure_admin(db, "boss@example.com", "other-password-2")  # a restart with another env value
+    assert db.query(User).filter_by(email="boss@example.com").count() == 1
+    assert db.query(User).filter_by(email="boss@example.com").one().password_hash == old_hash
+    with pytest.raises(SystemExit):
+        seed.ensure_admin(db, "x@example.com", "short")

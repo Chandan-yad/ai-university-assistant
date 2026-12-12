@@ -34,7 +34,7 @@ export default function Register() {
   }
 
   return (
-    <AuthShell title="Create your account" subtitle="Use your college email if one is required.">
+    <AuthShell title="Create a student account" subtitle="Use your college email if one is required.">
       <form onSubmit={submit} className="card flex flex-col gap-4">
         <label className="label">
           Email
@@ -77,6 +77,11 @@ export default function Register() {
       </form>
       <p className="text-sm text-muted">
         Have an account? <Link href="/login" className="link font-semibold">Log in</Link>
+      </p>
+      <p className="card text-sm text-muted">
+        Faculty or admin? Your account is created by an admin. Log in from the{" "}
+        <Link href="/login?role=teacher" className="link font-semibold">Faculty</Link> or{" "}
+        <Link href="/login?role=admin" className="link font-semibold">Admin</Link> tab.
       </p>
     </AuthShell>
   );
