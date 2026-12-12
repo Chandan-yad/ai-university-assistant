@@ -1,7 +1,34 @@
 # AI University Assistant
 
-Syllabus and PYQ-aware exam prep with cited answers (AKTU first).
-Plan: see `AI_University_Assistant_Blueprint_v2.docx`. Done so far: **M0 Foundation**, **M1 Auth + catalog**, **M2 Ingestion + search**.
+A study assistant for AKTU B.Tech CSE students. Ask a question about your notes and get an answer with the page it came from, practise past-paper topics with AI grading, and see which topics to revise first. When the notes do not contain the answer, it says so instead of guessing.
+
+## What it does
+
+- **Cited answers (RAG):** answers come only from the notes a student may see, with numbered citations and the source page. Weak evidence means no model call at all.
+- **Past papers to practice:** uploaded papers are split into questions and attached to syllabus topics ("Asked before", "Frequently asked"). AI-written practice questions are reviewed by faculty, and answers are graded against a model answer.
+- **Three roles:** students, faculty and admins each have their own login tab, dashboard and permissions (see [Roles](#roles)).
+- **Subjects:** the nine AKTU semester 3 subjects are loaded on start, with sample notes and papers so there is something to try.
+
+## How it works
+
+```text
+Browser -> Next.js (web, proxies /api/*) -> FastAPI (api) -> PostgreSQL + pgvector (db)
+                                              |                  ^
+                                              v                  |
+                                        LLM provider      worker (extract, chunk, embed)
+```
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic |
+| Data and search | PostgreSQL 17 with pgvector: full-text (GIN) and vector (HNSW) search, merged by rank fusion |
+| Ingestion | A database-backed worker (`SKIP LOCKED`), PyMuPDF, Tesseract OCR, fastembed (bge-small, 384-d, local) |
+| AI | Claude via the Anthropic SDK, or any OpenAI-compatible server (Ollama, Gemini, Groq) |
+| Auth | argon2id passwords, JWT in an httpOnly cookie, role checks on the server |
+| Ops | Docker Compose, Caddy (HTTPS), GitHub Actions, Sentry (optional) |
+
+152 automated tests run against a real Postgres, and CI also runs a retrieval-quality check. Deployment is described in `DEPLOY.md`; the original plan is in `AI_University_Assistant_Blueprint_v2.docx`.
 
 ## Run everything (Docker)
 
