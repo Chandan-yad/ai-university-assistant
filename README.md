@@ -55,9 +55,11 @@ It rebuilds a throwaway database (the name must end in `_test` or `_eval`) from 
 
 ## How uploads work
 
-Upload (`POST /resources`) validates the file, stores it and marks it `pending`. The worker claims it, extracts text per page (PDF via PyMuPDF, or plain text), splits it into chunks that never cross a page, embeds them and stores them with a full-text index. Status: `pending → processing → ready | failed`. Failed uploads show the reason to the uploader and can be retried. Search (`GET /search`) merges keyword and semantic matches, and the access filter is inside both SQL queries.
+Upload (`POST /resources`) validates the file, stores it and marks it `pending`. The worker claims it, extracts text per page (PDF via PyMuPDF, DOCX, PPTX or plain text), splits it into chunks that never cross a page, embeds them and stores them with a full-text index. Status: `pending → processing → ready | failed`. Failed uploads show the reason to the uploader and can be retried. Search (`GET /search`) merges keyword and semantic matches, and the access filter is inside both SQL queries. The keyword side requires every word first, then fills up with chunks that have any of the words, so a long question still finds its notes.
 
-Supported now: PDF and TXT. DOCX/PPTX (via LibreOffice) and OCR for scanned PDFs are not built yet.
+Supported: PDF, DOCX, PPTX and TXT (old `.doc`/`.ppt` are refused: save them as the new format).
+- **DOCX/PPTX** are read straight from their XML. A slide is a page, so citations say "slide 4". Word has no fixed pages, so DOCX citations have none. Headers, footnotes, text boxes and speaker notes are not read. Browsers cannot preview these files, so the reader offers a download instead; the assistant still answers from their text.
+- **Scanned PDFs:** a page with no text layer is read with Tesseract (English only) when it is installed; the Docker image has it, and locally `brew install tesseract` or `apt install tesseract-ocr` does. OCR takes a few seconds a page, so only the first `OCR_MAX_PAGES` (60) pages of a file are read. A scan nothing could be read from fails with a message. Quality depends on the scan: check an OCR'd file with a question before relying on it.
 
 ## Past papers and practice (M4)
 

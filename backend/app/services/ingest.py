@@ -2,14 +2,16 @@
 
 import logging
 import re
+import shutil
 from datetime import UTC, datetime, timedelta
 
 import pymupdf
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
+from app.core import config
 from app.models import Chunk, Resource
-from app.services import pyq, storage
+from app.services import office, pyq, storage
 from app.services.embeddings import embed_passages
 
 log = logging.getLogger(__name__)
@@ -23,9 +25,30 @@ MAX_ATTEMPTS = 3
 def extract_pages(filename: str, data: bytes) -> list[tuple[int | None, str]]:
     """Return (page number, text). Plain text has no pages, so its number is None."""
     if filename.lower().endswith(".pdf"):
+        ocr_left = config.OCR_MAX_PAGES if shutil.which("tesseract") else 0
+        pages = []
         with pymupdf.open(stream=data, filetype="pdf") as doc:
-            return [(i, page.get_text()) for i, page in enumerate(doc, start=1)]
+            for i, page in enumerate(doc, start=1):
+                text = page.get_text()
+                if len(text.strip()) < MIN_CHARS and ocr_left > 0 and page.get_images():
+                    ocr_left -= 1
+                    text = _ocr(page)
+                pages.append((i, text))
+        return pages
+    if filename.lower().endswith(".docx"):
+        return office.docx_pages(data)
+    if filename.lower().endswith(".pptx"):
+        return office.pptx_pages(data)
     return [(None, data.decode("utf-8"))]
+
+
+def _ocr(page: pymupdf.Page) -> str:
+    # shortcut: English only; add "eng+hin" and the language pack when Hindi notes show up
+    try:
+        return page.get_text(textpage=page.get_textpage_ocr(language="eng", dpi=200, full=True))
+    except Exception:
+        log.exception("OCR failed on page %s", page.number + 1)
+        return ""
 
 
 def chunk_pages(pages: list[tuple[int | None, str]]) -> list[tuple[int | None, str]]:
@@ -89,7 +112,7 @@ def process(db: Session, resource_id: int) -> None:
         pages = extract_pages(resource.filename, storage.read(resource.object_key))
         chunks = chunk_pages(pages)
         if not chunks:
-            raise ValueError("No extractable text (scanned PDF? OCR is not supported yet)")
+            raise ValueError("No extractable text (a scan that OCR could not read, or an empty file)")
         vectors = embed_passages([text for _, text in chunks])
         db.execute(delete(Chunk).where(Chunk.resource_id == resource.id))
         db.add_all(
