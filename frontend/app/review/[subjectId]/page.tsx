@@ -32,36 +32,36 @@ export default function ReviewPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 p-8">
-      <Link href={`/subjects/${subjectId}`} className="text-sm underline">← Back to subject</Link>
-      <h1 className="text-2xl font-semibold">Review practice questions</h1>
-      <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-40 rounded border p-2">
+    <main className="page">
+      <Link href={`/subjects/${subjectId}`} className="back">← Back to subject</Link>
+      <h1 className="text-2xl font-bold">Review practice questions</h1>
+      <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Show questions with status" className="input w-40">
         <option value="pending">Pending</option>
         <option value="approved">Approved</option>
         <option value="rejected">Rejected</option>
       </select>
-      {error && <p className="text-red-600">{error}</p>}
-      {questions?.length === 0 && <p className="text-zinc-600">Nothing here.</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+      {questions?.length === 0 && <p className="text-muted">Nothing here.</p>}
       <ul className="flex flex-col gap-3">
         {questions?.map((q) => (
-          <li key={q.id} className="flex flex-col gap-2 rounded border p-3">
-            <div className="text-xs text-zinc-500">
+          <li key={q.id} className="card flex flex-col gap-2">
+            <div className="text-xs text-muted">
               {q.source === "pyq" ? `Past paper: ${q.exam ?? ""} ${q.number ? `Q${q.number}` : ""}` : "AI-generated"}
               {q.marks ? ` · ${q.marks} marks` : ""}
             </div>
             <p>{q.text}</p>
             {q.model_answer && (
               <details>
-                <summary className="cursor-pointer text-sm underline">Model answer</summary>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-600">{q.model_answer}</p>
+                <summary className="link cursor-pointer text-sm">Model answer</summary>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{q.model_answer}</p>
               </details>
             )}
             <div className="flex gap-3 text-sm">
               {status !== "approved" && (
-                <button onClick={() => review(q.id, "approved")} className="rounded border px-3 py-1">Approve</button>
+                <button onClick={() => review(q.id, "approved")} className="btn py-1">Approve</button>
               )}
               {status !== "rejected" && (
-                <button onClick={() => review(q.id, "rejected")} className="rounded border px-3 py-1">Reject</button>
+                <button onClick={() => review(q.id, "rejected")} className="btn-ghost">Reject</button>
               )}
             </div>
           </li>

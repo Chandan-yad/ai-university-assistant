@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --brand: #4f46e5;
+  --brand-fg: #ffffff;
+  --brand-soft: #eef2ff;
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1020;
+    --foreground: #e5e7eb;
+    --card: #131b30;
+    --muted: #94a3b8;
+    --line: #26314d;
+    --brand: #818cf8;
+    --brand-fg: #0b1020;
+    --brand-soft: #1b2342;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Shared building blocks: pages use these names instead of repeating long class lists. */
+@layer components {
+  .page {
+    @apply mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10;
+  }
+  .page-wide {
+    @apply max-w-6xl;
+  }
+  .page-center {
+    @apply justify-center;
+  }
+  .card {
+    @apply rounded-xl border bg-card p-4 shadow-sm;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-lg border bg-card px-3 py-1.5 text-sm font-medium transition hover:bg-brand-soft;
+  }
+  .input {
+    @apply w-full rounded-lg border bg-card px-3 py-2 text-sm placeholder:text-muted;
+  }
+  .label {
+    @apply flex flex-col gap-1 text-sm font-medium;
+  }
+  .link {
+    @apply text-brand underline-offset-2 hover:underline;
+  }
+  .chip {
+    @apply inline-block rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand;
+  }
+  .error {
+    @apply rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad;
+  }
+  .back {
+    @apply text-sm text-muted hover:text-foreground;
+  }
 }

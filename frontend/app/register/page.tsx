@@ -33,37 +33,53 @@ export default function Register() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-8">
-      <h1 className="text-2xl font-semibold">Create account</h1>
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <input name="email" type="email" required placeholder="Email" className="rounded border p-2" />
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          placeholder="Password (8+ characters)"
-          className="rounded border p-2"
-        />
-        <select name="program" required className="rounded border p-2">
-          {programs.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.university} {p.name}
-            </option>
-          ))}
-        </select>
-        <select name="semester" required defaultValue="3" className="rounded border p-2">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-            <option key={s} value={s}>
-              Semester {s}
-            </option>
-          ))}
-        </select>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="rounded bg-black p-2 text-white">Sign up</button>
+    <main className="page page-center max-w-sm">
+      <div>
+        <h1 className="text-2xl font-bold">Create your account</h1>
+        <p className="text-sm text-muted">Use your college email if one is required.</p>
+      </div>
+      <form onSubmit={submit} className="card flex flex-col gap-4">
+        <label className="label">
+          Email
+          <input name="email" type="email" required autoComplete="email" className="input" />
+        </label>
+        <label className="label">
+          Password
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={8}
+            autoComplete="new-password"
+            placeholder="8+ characters"
+            className="input"
+          />
+        </label>
+        <label className="label">
+          Program
+          <select name="program" required className="input">
+            {programs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.university} {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="label">
+          Semester
+          <select name="semester" required defaultValue="3" className="input">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+              <option key={s} value={s}>
+                Semester {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="btn">Sign up</button>
       </form>
-      <p className="text-sm">
-        Have an account? <Link href="/login" className="underline">Log in</Link>
+      <p className="text-sm text-muted">
+        Have an account? <Link href="/login" className="link">Log in</Link>
       </p>
     </main>
   );
