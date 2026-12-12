@@ -1,8 +1,10 @@
-"""Seed the catalog and manage teachers.
+"""Seed the catalog and manage teachers and admins.
 
     python -m app.seed                          # load the AKTU CSE semester 3 catalog (idempotent)
     python -m app.seed sample                   # load the invented sample outline (tests, throwaway demos)
     python -m app.seed notes EMAIL              # upload the sample notes as official material, owned by a teacher
+    python -m app.seed papers EMAIL             # same for the sample past papers (they become practice questions)
+    python -m app.seed admin EMAIL              # make a registered user an admin (all subjects, no per-subject list)
     python -m app.seed teacher EMAIL CODE...    # make a registered user a teacher of subjects
 
 AKTU_CATALOG follows the official "Evaluation Scheme & Syllabus for B.Tech. 2nd Year (CS/CSE/CSIT), AICTE model
@@ -109,9 +111,71 @@ AKTU_CATALOG = {
             "Planar graphs and isomorphism", "Euler and Hamiltonian paths", "Graph coloring",
             "Recurrence relations", "Counting and pigeonhole principle"]),
     ]),
+    # Labs: the experiment lists of the same AKTU PDF (page 8), one unit each.
+    "KCS351": ("Data Structures Using C Lab", [
+        ("Experiments", [
+            "Sorting algorithms, non-recursive", "Sorting algorithms, recursive", "Searching algorithm",
+            "Stack using array", "Queue using array", "Circular queue using array", "Stack using linked list",
+            "Queue using linked list", "Circular queue using linked list",
+            "Binary tree, traversal and binary search tree insertion and deletion",
+            "Graph implementation, BFS, DFS, spanning tree and shortest path"]),
+    ]),
+    "KCS352": ("Computer Organization Lab", [
+        ("Experiments", [
+            "Half adder and full adder using logic gates", "Binary to Gray and Gray to binary conversion",
+            "3-8 line decoder", "4x1 and 8x1 multiplexers", "Excitation tables of flip-flops",
+            "8-bit input/output system with four 8-bit registers", "8-bit arithmetic logic unit",
+            "Data path from a register transfer description", "Control unit: hardwired or microprogrammed",
+            "Simple instruction set computer with control unit and data path"]),
+    ]),
+    "KCS353": ("Discrete Structure and Logic Lab", [
+        ("Experiments", [
+            "Digital ICs, data sheets and truth tables of logic gates", "Boolean function in SOP and POS form",
+            "State tables of RS, JK, T and D flip-flops", "Decoder using logic gates", "Encoder using logic gates",
+            "4:1 multiplexer", "1:4 demultiplexer", "4-bit parallel adder using the 7483 IC",
+            "4-bit synchronous counter", "4-bit asynchronous counter"]),
+    ]),
+    # Python: unit topics from the AKTU common 2nd-year courses document (listed there as BCC302; the 2019-20
+    # scheme calls the same course KNC302). Not in the PDF above: check it against your own scheme.
+    "KNC302": ("Python Programming", [
+        ("Introduction to Python", [
+            "Python variables and basic operators", "Understanding Python blocks", "Numeric data types"]),
+        ("Program Flow Control", [
+            "Conditional blocks: if, else, elif", "For loops with ranges, strings, lists and dictionaries",
+            "While loops", "Loop control: pass, continue, break, else"]),
+        ("Complex Data Types and Functions", [
+            "Strings and string operations", "Lists and list slicing", "Tuples", "Dictionaries",
+            "Functions and organizing code"]),
+        ("File Operations", [
+            "Reading files: read, readline, readlines", "Writing files: write, writelines", "File pointer and seek"]),
+        ("Packages and GUI", [
+            "Built-in packages: matplotlib, numpy, pandas", "Tkinter and widgets"]),
+    ]),
+    # OUTLINES: the official unit lists of these two were not found, so these are headings from public
+    # summaries of the AKTU course. Replace them with the official text before relying on them.
+    "KAS302": ("Mathematics IV (outline, verify)", [
+        ("Partial Differential Equations", ["Formation of PDEs", "Lagrange's linear equation", "Charpit's method"]),
+        ("Applications of PDE", ["Wave equation", "Heat equation", "Laplace equation and separation of variables"]),
+        ("Statistical Techniques I", [
+            "Moments, skewness and kurtosis", "Curve fitting and least squares", "Correlation and regression"]),
+        ("Probability and Distributions", [
+            "Probability and random variables", "Binomial distribution", "Poisson distribution",
+            "Normal distribution"]),
+        ("Hypothesis Testing", ["Tests of significance", "t-test and chi-square test"]),
+    ]),
+    "KAS301": ("Technical Communication (outline, verify)", [
+        ("Fundamentals of Technical Communication", [
+            "Types of communication", "Barriers to communication", "Voice dynamics"]),
+        ("Career Building", ["Resume writing", "Interviews", "Networking"]),
+        ("Technical Writing", ["Reports", "Proposals", "Manuals and research papers"]),
+        ("Business Correspondence and Presentations", [
+            "Business letters", "Oral presentations", "Presentation strategies"]),
+        ("Language and Style", ["Style of technical documents", "Editing and proofreading"]),
+    ]),
 }
 
 SAMPLE_NOTES = Path(__file__).parent / "sample_notes"
+SAMPLE_PAPERS = Path(__file__).parent / "sample_papers"
 
 
 def seed_catalog(db: Session, catalog: dict = CATALOG) -> None:
@@ -135,26 +199,45 @@ def seed_catalog(db: Session, catalog: dict = CATALOG) -> None:
     db.commit()
 
 
-def load_sample_notes(db: Session, email: str) -> int:
-    """Upload each app/sample_notes/<code>.txt as official notes of that subject; the worker then indexes them."""
+def _upload_samples(db: Session, email: str, folder: Path, kind: str, label: str) -> int:
+    """Upload each <CODE>[-<year>].txt in folder as official material of that subject; the worker indexes it."""
     owner = db.scalar(select(User).where(User.email == email.lower()))
     if owner is None or owner.role not in {"teacher", "admin"}:
         sys.exit(f"{email} must be a registered teacher (see: python -m app.seed teacher EMAIL CODE...)")
     added = 0
-    for path in sorted(SAMPLE_NOTES.glob("*.txt")):
-        subject = db.scalar(select(Subject).where(Subject.code == path.stem))
+    for path in sorted(folder.glob("*.txt")):
+        code, _, year = path.stem.partition("-")
+        subject = db.scalar(select(Subject).where(Subject.code == code))
         if subject is None:
             continue  # catalog not seeded for this subject
-        filename = f"{path.stem}-sample-notes.txt"
+        filename = f"{path.stem}-sample-{label}.txt"
         if db.scalar(select(Resource.id).where(Resource.subject_id == subject.id, Resource.filename == filename)):
             continue  # already loaded
         key = f"{uuid.uuid4().hex}.txt"
         storage.save(key, path.read_bytes())
-        db.add(Resource(owner_id=owner.id, visibility="official", subject_id=subject.id, kind="notes",
-                        title=f"{path.stem} sample notes", filename=filename, object_key=key))
+        title = f"{code} sample {label}" + (f" {year}" if year else "")
+        db.add(Resource(owner_id=owner.id, visibility="official", subject_id=subject.id, kind=kind,
+                        title=title, filename=filename, object_key=key))
         added += 1
     db.commit()
     return added
+
+
+def load_sample_notes(db: Session, email: str) -> int:
+    return _upload_samples(db, email, SAMPLE_NOTES, "notes", "notes")
+
+
+def load_sample_papers(db: Session, email: str) -> int:
+    """Two invented past papers per subject: the worker turns them into questions and "asked before" badges."""
+    return _upload_samples(db, email, SAMPLE_PAPERS, "pyq", "paper")
+
+
+def make_admin(db: Session, email: str) -> None:
+    user = db.scalar(select(User).where(User.email == email.lower()))
+    if user is None:
+        sys.exit(f"No user {email}: they must register first")
+    user.role = "admin"
+    db.commit()
 
 
 def make_teacher(db: Session, email: str, codes: list[str]) -> None:
@@ -183,6 +266,11 @@ if __name__ == "__main__":
             print("Sample catalog seeded")
         elif args[0] == "notes" and len(args) == 2:
             print(f"{load_sample_notes(session, args[1])} sample notes uploaded; the worker will index them")
+        elif args[0] == "papers" and len(args) == 2:
+            print(f"{load_sample_papers(session, args[1])} sample papers uploaded; the worker will index them")
+        elif args[0] == "admin" and len(args) == 2:
+            make_admin(session, args[1])
+            print(f"{args[1]} is now an admin (sees every subject, can review questions and upload official files)")
         elif args[0] == "teacher" and len(args) >= 3:
             make_teacher(session, args[1], args[2:])
             print(f"{args[1]} is now a teacher of {', '.join(args[2:])}")

@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS302 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. What are the functional units of a digital computer?
+b. What is bus arbitration? Name two schemes.
+c. Differentiate between immediate and direct addressing modes.
+d. What is the IEEE 754 single precision format?
+e. What is pipelining? Name one type of hazard.
+f. Differentiate between SRAM and DRAM.
+g. What is DMA? Why is it used?
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Explain the different addressing modes with one example of each.
+b. Explain Booth's multiplication algorithm and multiply -6 by 5 using it.
+c. Differentiate between hardwired and microprogrammed control units.
+d. Explain direct, associative and set associative cache mapping.
+e. Explain interrupt initiated I/O and compare it with programmed I/O.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Explain the instruction cycle with a neat diagram.
+b. Explain a look ahead carry adder and why it is faster than a ripple carry adder.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Explain virtual memory, paging and the role of the page table.
+b. Explain the working of direct memory access with a block diagram.

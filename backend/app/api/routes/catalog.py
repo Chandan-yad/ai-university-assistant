@@ -82,7 +82,9 @@ def subject_detail(
 
 @router.get("/teacher/subjects", response_model=list[SubjectOut])
 def teacher_subjects(
-    user: User = Depends(require_role("teacher")), db: Session = Depends(get_db)
+    user: User = Depends(require_role("teacher", "admin")), db: Session = Depends(get_db)
 ):
-    q = select(Subject).join(TeacherSubject).where(TeacherSubject.teacher_id == user.id)
+    q = select(Subject)
+    if user.role == "teacher":  # an admin sees every subject
+        q = q.join(TeacherSubject).where(TeacherSubject.teacher_id == user.id)
     return db.scalars(q.order_by(Subject.code)).all()

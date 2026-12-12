@@ -91,9 +91,30 @@ Everyone who signs up is a **student**. To make someone a teacher (they must reg
 
 Teachers upload official material to their subjects; students upload private files only they can see. Set `ALLOWED_EMAIL_DOMAIN=kiet.edu` to restrict sign-up to college emails.
 
-`python -m app.seed` loads the AKTU B.Tech CSE **semester 3** catalog (KCS301 Data Structure, KCS302 Computer Organization and Architecture, KCS303 Discrete Structures and Theory of Logic): unit headings and topic names, shortened, from the official AKTU "Evaluation Scheme & Syllabus for B.Tech. 2nd Year (CS/CSE/CSIT)", effective 2019-20. **Check that your batch is on this scheme** (some newer AKTU batches use other subject codes such as BCS301) and edit `AKTU_CATALOG` in `backend/app/seed.py` if not. Maths IV, Technical Communication, the labs and the other semester-3 subjects are not included.
+`python -m app.seed` loads nine semester 3 subjects of AKTU B.Tech CSE and can be run again after an update (it only adds what is missing):
+
+| Code | Subject | Source |
+| --- | --- | --- |
+| KCS301, KCS302, KCS303 | Data Structure, Computer Organization and Architecture, Discrete Structures and Theory of Logic | official AKTU PDF, units and topics (shortened) |
+| KCS351, KCS352, KCS353 | the three labs, one unit of experiments each | same PDF, page 8 |
+| KNC302 | Python Programming | AKTU common 2nd-year courses document (a college-hosted copy; codes differ between schemes) |
+| KAS302, KAS301 | Mathematics IV, Technical Communication | **outlines**: the official unit lists were not found, so the names say "(outline, verify)" |
+
+The official PDF is "Evaluation Scheme & Syllabus for B.Tech. 2nd Year (CS/CSE/CSIT)", AICTE model curriculum, effective 2019-20 (aktu.ac.in). **Check that your batch is on this scheme**: newer AKTU batches use other codes (BCS301 for Data Structure, BCC301/BCC302 for Cyber Security/Python, BAS301/BAS303 for Technical Communication/Maths IV). If yours does, edit `AKTU_CATALOG` in `backend/app/seed.py`. Computer System Security (KNC301), Universal Human Values and the Mini Project are not loaded.
 
 `python -m app.seed sample` loads the invented outline the tests use (codes `KCS-301`...), and `python -m app.seed notes TEACHER_EMAIL` uploads three short **sample notes** (`backend/app/sample_notes/`, written for testing, not official) as official material of those subjects, so there is something to ask questions about before real notes exist. Delete them from the subject page when real notes arrive.
+
+`python -m app.seed papers TEACHER_EMAIL` does the same with two invented past papers per subject (`backend/app/sample_papers/`, AKTU-style layout, not real papers). The worker turns them into practice questions and the "Asked before" badges on topics.
+
+### Roles
+
+There is one login page. What you see depends on the account's role:
+
+- **student** (what everyone gets when they sign up): sees the subjects of their program and semester, asks questions, practises, uploads private files.
+- **teacher**: made by an admin or on the server with `python -m app.seed teacher EMAIL KCS301 KCS302`. Sees only the assigned subjects, uploads official notes and papers, reviews generated questions. The header shows a "Teacher" badge.
+- **admin**: `python -m app.seed admin EMAIL`. Same as a teacher but for every subject.
+
+The person must sign up first; the command only changes their role. There is no in-app screen for promoting users yet.
 
 ## Layout
 

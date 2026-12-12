@@ -25,6 +25,7 @@ export async function api<T>(path: string, body?: unknown, method?: string): Pro
 }
 
 export type User = { id: number; email: string; role: string };
+export const isStaff = (u: User | null) => u?.role === "teacher" || u?.role === "admin";
 export type Subject = { id: number; code: string; name: string; semester: number };
 export type Unit = { id: number; number: number; title: string; topics: { id: number; title: string; pyq_count: number; badge: "frequent" | "asked" | null }[] };
 export type SubjectDetail = Subject & { units: Unit[] };

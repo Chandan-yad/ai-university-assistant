@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS301 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. What is an algorithm? List its characteristics.
+b. Explain the time-space trade-off with an example.
+c. What is a sparse matrix? Why is it stored differently from an ordinary matrix?
+d. Differentiate between a singly linked list and a doubly linked list.
+e. Why is merge sort called a stable sort? Give its time complexity.
+f. What is the difference between a stack and a queue?
+g. What is a priority queue? Give one application.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Explain how a polynomial can be represented using a linked list and add two polynomials.
+b. Explain heap sort with an example and show that its time complexity is O(n log n).
+c. Explain hashing and compare linear probing with chaining for collision resolution.
+d. Explain Kruskal's algorithm and find a minimum spanning tree of a given graph.
+e. Explain the implementation of a queue using an array and a linked list.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Write an algorithm to evaluate a postfix expression and evaluate 6 2 3 + - 3 8 2 / + * 2 ^ 3 +.
+b. Explain the difference between recursion and iteration with the Fibonacci series as an example.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Explain the adjacency matrix and adjacency list representations of a graph and compare them.
+b. Explain Warshall's algorithm for the transitive closure of a graph with an example.

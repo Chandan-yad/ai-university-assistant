@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS302 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. What is a register transfer? Write the notation.
+b. Differentiate between a general register organisation and a stack organisation.
+c. What is a floating point number? Name its three parts.
+d. What is the difference between RISC and CISC?
+e. What is a microinstruction? Differentiate between horizontal and vertical formats.
+f. What is the memory hierarchy? Why is it needed?
+g. What is a maskable interrupt?
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Explain the buses of a computer and bus arbitration using daisy chaining.
+b. Explain floating point addition with an example and the IEEE 754 representation.
+c. Explain the stages of an instruction pipeline and the types of hazards.
+d. Explain cache replacement policies and calculate the average access time for a given hit ratio.
+e. Explain serial communication and the difference between synchronous and asynchronous transmission.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Explain the design of a microprogrammed control unit and micro-program sequencing.
+b. Explain the organisation of a 2D and a 2 1/2D memory.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Explain I/O channels and I/O processors.
+b. Explain the array multiplier and compare it with Booth's algorithm.

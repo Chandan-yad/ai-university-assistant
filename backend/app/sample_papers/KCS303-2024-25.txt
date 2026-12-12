@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS303 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Define the power set of a set with an example.
+b. What is a partial order?
+c. What is a normal subgroup?
+d. Define a ring and a field.
+e. Write the negation of the statement for all x P(x).
+f. What is a planar graph?
+g. What is the chromatic number of a graph?
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Explain the types of functions and prove that the composition of two bijective functions is bijective.
+b. Explain cosets of a subgroup and prove Lagrange's theorem.
+c. Explain the axioms of Boolean algebra and prove the absorption law.
+d. Explain predicate logic and quantifiers and test the validity of an argument using inference rules.
+e. Explain a binary search tree and insert the keys 50, 30, 70, 20, 40, 60, 80 into it.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Explain permutation groups and show that the set of all permutations of three objects forms a group.
+b. Explain graph isomorphism and state Euler's formula for planar graphs.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Explain the sum rule, the product rule, permutations and combinations with examples.
+b. Explain graph colouring and find the chromatic number of a cycle with five vertices.

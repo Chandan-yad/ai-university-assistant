@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, ApiError, type Progress, type Subject, type User } from "../lib/api";
+import { api, ApiError, isStaff, type Progress, type Subject, type User } from "../lib/api";
 
 export default function Subjects() {
   const router = useRouter();
@@ -14,7 +14,7 @@ export default function Subjects() {
   useEffect(() => {
     api<Progress>("/progress").then(setProgress, () => {});
     api<User>("/auth/me")
-      .then((me) => api<Subject[]>(me.role === "teacher" ? "/teacher/subjects" : "/subjects"))
+      .then((me) => api<Subject[]>(isStaff(me) ? "/teacher/subjects" : "/subjects"))
       .then(setSubjects)
       .catch((err) => {
         if (err instanceof ApiError && err.status === 401) router.replace("/login");
