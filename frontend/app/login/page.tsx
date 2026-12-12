@@ -21,16 +21,25 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-8">
-      <h1 className="text-2xl font-semibold">Log in</h1>
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <input name="email" type="email" required placeholder="Email" className="rounded border p-2" />
-        <input name="password" type="password" required placeholder="Password" className="rounded border p-2" />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="rounded bg-black p-2 text-white">Log in</button>
+    <main className="page page-center max-w-sm">
+      <div>
+        <h1 className="text-2xl font-bold">Welcome back</h1>
+        <p className="text-sm text-muted">Log in to continue studying.</p>
+      </div>
+      <form onSubmit={submit} className="card flex flex-col gap-4">
+        <label className="label">
+          Email
+          <input name="email" type="email" required autoComplete="email" className="input" />
+        </label>
+        <label className="label">
+          Password
+          <input name="password" type="password" required autoComplete="current-password" className="input" />
+        </label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="btn">Log in</button>
       </form>
-      <p className="text-sm">
-        New here? <Link href="/register" className="underline">Create an account</Link>
+      <p className="text-sm text-muted">
+        New here? <Link href="/register" className="link">Create an account</Link>
       </p>
     </main>
   );

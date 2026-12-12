@@ -26,30 +26,42 @@ export default function SubjectPage() {
   }, [id, router]);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 p-8">
-      <Link href="/subjects" className="text-sm underline">← All subjects</Link>
-      {error && <p className="text-red-600">{error}</p>}
+    <main className="page">
+      <Link href="/subjects" className="back">← All subjects</Link>
+      {error && <p role="alert" className="error">{error}</p>}
+      {!subject && !error && <p className="text-muted">Loading…</p>}
       {subject && (
         <>
-          <div>
-            <span className="text-sm text-zinc-500">{subject.code}</span>
-            <h1 className="text-2xl font-semibold">{subject.name}</h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="chip">{subject.code}</span>
+              <h1 className="mt-1 text-2xl font-bold">{subject.name}</h1>
+            </div>
+            {me?.role === "teacher" && (
+              <Link href={`/review/${subject.id}`} className="btn-ghost">
+                Review practice questions
+              </Link>
+            )}
           </div>
+          <AskPanel subjectId={subject.id} />
+          <h2 className="text-lg font-semibold">Syllabus</h2>
           {subject.units.map((u) => (
-            <section key={u.id} className="rounded border p-4">
-              <h2 className="font-medium">
-                Unit {u.number}: {u.title}
-              </h2>
-              <ul className="mt-2 list-disc pl-5 text-zinc-700">
+            <section key={u.id} className="card flex flex-col gap-1">
+              <h3 className="font-semibold">
+                <span className="text-muted">Unit {u.number}</span> · {u.title}
+              </h3>
+              <ul className="divide-y">
                 {u.topics.map((t) => (
-                  <li key={t.id}>
-                    {t.title}{" "}
-                    {t.badge && (
-                      <span className="rounded border px-1 text-xs text-amber-600">
-                        {t.badge === "frequent" ? "Frequently asked" : "Asked before"} · {t.pyq_count}
-                      </span>
-                    )}{" "}
-                    <Link href={`/practice/${t.id}`} className="text-sm underline">
+                  <li key={t.id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="min-w-0 flex-1 text-sm">
+                      {t.title}{" "}
+                      {t.badge && (
+                        <span className="ml-1 rounded-full bg-warn/15 px-2 py-0.5 text-xs font-medium text-warn">
+                          {t.badge === "frequent" ? "Frequently asked" : "Asked before"} · {t.pyq_count}
+                        </span>
+                      )}
+                    </span>
+                    <Link href={`/practice/${t.id}`} className="btn-ghost py-1">
                       Practise
                     </Link>
                   </li>
@@ -57,12 +69,6 @@ export default function SubjectPage() {
               </ul>
             </section>
           ))}
-          {me?.role === "teacher" && (
-            <Link href={`/review/${subject.id}`} className="underline">
-              Review practice questions
-            </Link>
-          )}
-          <AskPanel subjectId={subject.id} />
           <Resources subjectId={subject.id} />
         </>
       )}

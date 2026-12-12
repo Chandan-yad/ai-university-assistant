@@ -28,12 +28,13 @@ function Reader() {
   const canPreview = isPdf || resource?.filename.toLowerCase().endsWith(".txt");
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-4 p-6">
-      <Link href="/subjects" className="text-sm underline">← All subjects</Link>
-      {error && <p className="text-red-600">{error}</p>}
+    <main className="page page-wide">
+      <Link href="/subjects" className="back">← All subjects</Link>
+      {error && <p role="alert" className="error">{error}</p>}
+      {!resource && !error && <p className="text-muted">Loading…</p>}
       {resource && (
         <>
-          <h1 className="text-xl font-semibold">{resource.title}</h1>
+          <h1 className="text-xl font-bold">{resource.title}</h1>
           <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
             <div className="flex flex-col gap-2">
               {isPdf && (
@@ -44,7 +45,7 @@ function Reader() {
                     min={1}
                     value={page}
                     onChange={(e) => setPage(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-20 rounded border p-1"
+                    className="input w-20 py-1"
                   />
                 </label>
               )}
@@ -54,12 +55,12 @@ function Reader() {
                   key={page}
                   src={`/api/resources/${id}/file${isPdf ? `#page=${page}` : ""}`}
                   title={resource.title}
-                  className="h-[80vh] w-full rounded border"
+                  className="h-[70vh] w-full rounded-xl border bg-card lg:h-[80vh]"
                 />
               ) : (
-                <div className="rounded border p-4 text-sm">
-                  <p className="mb-2 text-zinc-600">This file type has no in-browser preview. You can still ask questions about it.</p>
-                  <a href={`/api/resources/${id}/file`} className="underline">Download {resource.filename}</a>
+                <div className="card text-sm">
+                  <p className="mb-2 text-muted">This file type has no in-browser preview. You can still ask questions about it.</p>
+                  <a href={`/api/resources/${id}/file`} className="link">Download {resource.filename}</a>
                 </div>
               )}
             </div>

@@ -5,10 +5,10 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type Hit, type Resource, type User } from "../../lib/api";
 
 const STATUS_STYLE: Record<Resource["status"], string> = {
-  pending: "text-zinc-500",
-  processing: "text-amber-600",
-  ready: "text-green-600",
-  failed: "text-red-600",
+  pending: "text-muted",
+  processing: "text-warn",
+  ready: "text-ok",
+  failed: "text-bad",
 };
 
 export default function Resources({ subjectId }: { subjectId: number }) {
@@ -74,53 +74,53 @@ export default function Resources({ subjectId }: { subjectId: number }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">Notes and papers</h2>
+      <h2 className="text-lg font-semibold">Notes and papers</h2>
 
       <form onSubmit={search} className="flex gap-2">
-        <input name="q" required placeholder="Search this subject…" className="flex-1 rounded border p-2" />
-        <button className="rounded bg-black px-4 text-white">Search</button>
+        <input name="q" required placeholder="Search this subject…" aria-label="Search this subject" className="input flex-1" />
+        <button className="btn">Search</button>
       </form>
       {hits && (
         <ul className="flex flex-col gap-2">
-          {hits.length === 0 && <li className="text-zinc-600">Nothing found.</li>}
+          {hits.length === 0 && <li className="text-muted">Nothing found.</li>}
           {hits.map((h) => (
-            <li key={h.chunk_id} className="rounded border p-3 text-sm">
+            <li key={h.chunk_id} className="card p-3 text-sm">
               <div className="mb-1 font-medium">
                 {h.title}
-                {h.page && <span className="text-zinc-500"> · page {h.page}</span>}
+                {h.page && <span className="text-muted"> · page {h.page}</span>}
               </div>
-              <p className="text-zinc-700">{h.text}</p>
+              <p className="text-muted">{h.text}</p>
             </li>
           ))}
         </ul>
       )}
 
       <ul className="flex flex-col gap-2">
-        {resources.length === 0 && <li className="text-zinc-600">No files yet.</li>}
+        {resources.length === 0 && <li className="text-muted">No files yet.</li>}
         {resources.map((r) => (
-          <li key={r.id} className="flex items-center justify-between gap-2 rounded border p-3">
+          <li key={r.id} className="card flex flex-wrap items-center justify-between gap-2 p-3">
             <div>
               <div className="font-medium">{r.title}</div>
-              <div className="text-sm text-zinc-500">
+              <div className="text-sm text-muted">
                 {r.kind} · {r.visibility} ·{" "}
                 <span className={STATUS_STYLE[r.status]}>{r.status}</span>
               </div>
-              {r.error && <div className="text-sm text-red-600">{r.error}</div>}
+              {r.error && <div className="text-sm text-bad">{r.error}</div>}
             </div>
-            <div className="flex gap-3 text-sm">
+            <div className="flex gap-2 text-sm">
               {r.status === "ready" && (
-                <Link href={`/read/${r.id}`} className="underline">
+                <Link href={`/read/${r.id}`} className="btn-ghost">
                   Open
                 </Link>
               )}
               {r.mine && (
                 <>
                 {r.status === "failed" && (
-                  <button onClick={() => act(`/resources/${r.id}/retry`, {})} className="underline">
+                  <button onClick={() => act(`/resources/${r.id}/retry`, {})} className="btn-ghost">
                     Retry
                   </button>
                 )}
-                <button onClick={() => act(`/resources/${r.id}`, undefined, "DELETE")} className="underline">
+                <button onClick={() => act(`/resources/${r.id}`, undefined, "DELETE")} className="btn-ghost text-bad">
                   Delete
                 </button>
                 </>
@@ -130,18 +130,18 @@ export default function Resources({ subjectId }: { subjectId: number }) {
         ))}
       </ul>
 
-      <form onSubmit={upload} className="flex flex-col gap-2 rounded border p-3">
+      <form onSubmit={upload} className="card flex flex-col gap-3">
         <div className="font-medium">
           {official ? "Upload official material" : "Upload a private file (only you can see it)"}
         </div>
-        <input name="file" type="file" accept=".pdf,.docx,.pptx,.txt" required />
-        <select name="kind" className="rounded border p-2">
+        <input name="file" type="file" accept=".pdf,.docx,.pptx,.txt" required aria-label="File to upload" className="input" />
+        <select name="kind" aria-label="Kind of file" className="input">
           <option value="notes">Notes</option>
           <option value="pyq">Previous-year paper</option>
           <option value="syllabus">Syllabus</option>
         </select>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="rounded bg-black p-2 text-white">Upload</button>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="btn">Upload</button>
       </form>
     </section>
   );
