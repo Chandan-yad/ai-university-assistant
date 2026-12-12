@@ -87,11 +87,13 @@ Known limits: extraction is rule-based, so two-column or scanned papers come out
 
 Everyone who signs up is a **student**. To make someone a teacher (they must register first):
 
-    docker compose exec api python -m app.seed teacher teacher@example.com KCS-301 KCS-302
+    docker compose exec api python -m app.seed teacher teacher@example.com KCS301 KCS302
 
 Teachers upload official material to their subjects; students upload private files only they can see. Set `ALLOWED_EMAIL_DOMAIN=kiet.edu` to restrict sign-up to college emails.
 
-The catalog in `backend/app/seed.py` is a **sample outline**, not the official syllabus. Replace it before real use.
+`python -m app.seed` loads the AKTU B.Tech CSE **semester 3** catalog (KCS301 Data Structure, KCS302 Computer Organization and Architecture, KCS303 Discrete Structures and Theory of Logic): unit headings and topic names, shortened, from the official AKTU "Evaluation Scheme & Syllabus for B.Tech. 2nd Year (CS/CSE/CSIT)", effective 2019-20. **Check that your batch is on this scheme** (some newer AKTU batches use other subject codes such as BCS301) and edit `AKTU_CATALOG` in `backend/app/seed.py` if not. Maths IV, Technical Communication, the labs and the other semester-3 subjects are not included.
+
+`python -m app.seed sample` loads the invented outline the tests use (codes `KCS-301`...), and `python -m app.seed notes TEACHER_EMAIL` uploads three short **sample notes** (`backend/app/sample_notes/`, written for testing, not official) as official material of those subjects, so there is something to ask questions about before real notes exist. Delete them from the subject page when real notes arrive.
 
 ## Layout
 

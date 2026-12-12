@@ -23,8 +23,9 @@ Edit `.env`:
 Then:
 
     docker compose up -d --build
-    docker compose exec api python -m app.seed                          # sample catalog: replace it with the real syllabus
-    docker compose exec api python -m app.seed teacher you@kiet.edu KCS-301
+    docker compose exec api python -m app.seed                          # AKTU CSE semester 3 catalog (check your scheme, see README)
+    docker compose exec api python -m app.seed teacher you@kiet.edu KCS301 KCS302 KCS303
+    docker compose exec api python -m app.seed notes you@kiet.edu        # optional: sample notes until real ones are uploaded
 
 Register on the site first, then run the teacher command for that email. Check `https://<domain>/api/health`.
 
