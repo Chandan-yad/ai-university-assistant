@@ -1,32 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #f5f6fb;
   --foreground: #0f172a;
   --card: #ffffff;
   --muted: #64748b;
-  --line: #e2e8f0;
+  --line: #e4e7f1;
   --brand: #4f46e5;
+  --brand-2: #8b5cf6;
   --brand-fg: #ffffff;
-  --brand-soft: #eef2ff;
-  --ok: #15803d;
-  --warn: #b45309;
-  --bad: #b91c1c;
+  --brand-soft: #eef0ff;
+  --ok: #059669;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0b1020;
-    --foreground: #e5e7eb;
-    --card: #131b30;
-    --muted: #94a3b8;
-    --line: #26314d;
-    --brand: #818cf8;
-    --brand-fg: #0b1020;
-    --brand-soft: #1b2342;
-    --ok: #4ade80;
+    --background: #0a0e1c;
+    --foreground: #e6e9f5;
+    --card: #121830;
+    --muted: #94a0bd;
+    --line: #232c4d;
+    --brand: #8b93ff;
+    --brand-2: #b19cff;
+    --brand-fg: #0a0e1c;
+    --brand-soft: #1a2147;
+    --ok: #34d399;
     --warn: #fbbf24;
     --bad: #f87171;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
   }
 }
 
@@ -37,6 +41,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
   --color-brand-fg: var(--brand-fg);
   --color-brand-soft: var(--brand-soft);
   --color-ok: var(--ok);
@@ -44,11 +49,15 @@
   --color-bad: var(--bad);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --shadow-soft: var(--shadow);
 }
 
 @layer base {
   * {
     border-color: var(--line);
+  }
+  html {
+    scroll-behavior: smooth;
   }
   body {
     background: var(--background);
@@ -61,42 +70,68 @@
   }
 }
 
-/* Shared building blocks: pages use these names instead of repeating long class lists. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Subject colours: a page sets --tone and everything derived from it follows. */
+.tone-indigo { --tone: #6366f1; }
+.tone-violet { --tone: #8b5cf6; }
+.tone-emerald { --tone: #10b981; }
+.tone-teal { --tone: #14b8a6; }
+.tone-amber { --tone: #f59e0b; }
+.tone-rose { --tone: #f43f5e; }
+.tone-sky { --tone: #0ea5e9; }
+
 @layer components {
   .page {
-    @apply mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10;
+    @apply mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-10;
+    animation: rise 0.35s ease both;
   }
-  .page-wide {
-    @apply max-w-6xl;
-  }
-  .page-center {
-    @apply justify-center;
-  }
+  .page-narrow { @apply max-w-2xl; }
+  .page-wide { @apply max-w-6xl; }
+
   .card {
-    @apply rounded-xl border bg-card p-4 shadow-sm;
+    @apply rounded-2xl border bg-card p-5 shadow-soft;
+  }
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand/60;
   }
   .btn {
-    @apply inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-brand to-brand-2 px-4 py-2.5 text-sm font-semibold text-brand-fg shadow-sm transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-lg border bg-card px-3 py-1.5 text-sm font-medium transition hover:bg-brand-soft;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border bg-card px-3 py-2 text-sm font-medium transition hover:border-brand/60 hover:bg-brand-soft active:scale-[0.98] disabled:opacity-50;
   }
   .input {
-    @apply w-full rounded-lg border bg-card px-3 py-2 text-sm placeholder:text-muted;
+    @apply w-full rounded-xl border bg-card px-3.5 py-2.5 text-sm placeholder:text-muted;
   }
-  .label {
-    @apply flex flex-col gap-1 text-sm font-medium;
-  }
-  .link {
-    @apply text-brand underline-offset-2 hover:underline;
-  }
+  .label { @apply flex flex-col gap-1.5 text-sm font-medium; }
+  .link { @apply text-brand underline-offset-2 hover:underline; }
+  .back { @apply inline-flex items-center gap-1 text-sm text-muted transition hover:text-foreground; }
   .chip {
-    @apply inline-block rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand;
+    @apply inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand;
   }
-  .error {
-    @apply rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad;
+  .error { @apply rounded-xl border border-bad/40 bg-bad/10 px-3.5 py-2.5 text-sm text-bad; }
+  .h1 { @apply text-2xl font-bold tracking-tight sm:text-3xl; }
+  .h2 { @apply text-lg font-semibold tracking-tight; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-muted; }
+
+  /* a coloured icon tile for one subject */
+  .tone-tile {
+    @apply grid shrink-0 place-items-center rounded-xl;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 15%, transparent);
   }
-  .back {
-    @apply text-sm text-muted hover:text-foreground;
+  .tone-bar { background: var(--tone); }
+  .hero-gradient {
+    background:
+      radial-gradient(60rem 28rem at 85% -10%, color-mix(in srgb, var(--brand-2) 28%, transparent), transparent 60%),
+      radial-gradient(48rem 24rem at -10% 10%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 55%);
   }
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand to-brand-2 bg-clip-text text-transparent;
+  }
+  .skeleton { @apply animate-pulse rounded-xl bg-line/70; }
 }

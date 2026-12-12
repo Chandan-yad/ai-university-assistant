@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import AskPanel from "../../ask-panel";
 import { api, ApiError, type Resource } from "../../lib/api";
+import { Icon, Skeleton } from "../../ui";
 
 function Reader() {
   const { id } = useParams<{ id: string }>();
@@ -29,12 +30,12 @@ function Reader() {
 
   return (
     <main className="page page-wide">
-      <Link href="/subjects" className="back">← All subjects</Link>
+      <Link href="/subjects" className="back"><Icon name="left" size={16} /> All subjects</Link>
       {error && <p role="alert" className="error">{error}</p>}
-      {!resource && !error && <p className="text-muted">Loading…</p>}
+      {!resource && !error && <Skeleton className="h-[60vh]" />}
       {resource && (
         <>
-          <h1 className="text-xl font-bold">{resource.title}</h1>
+          <h1 className="h1 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand"><Icon name="file" size={22} /></span>{resource.title}</h1>
           <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
             <div className="flex flex-col gap-2">
               {isPdf && (

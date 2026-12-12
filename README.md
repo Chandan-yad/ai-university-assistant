@@ -91,7 +91,7 @@ Everyone who signs up is a **student**. To make someone a teacher (they must reg
 
 Teachers upload official material to their subjects; students upload private files only they can see. Set `ALLOWED_EMAIL_DOMAIN=kiet.edu` to restrict sign-up to college emails.
 
-`python -m app.seed` loads nine semester 3 subjects of AKTU B.Tech CSE and can be run again after an update (it only adds what is missing):
+The api container runs `python -m app.seed` on every start, so each update adds the missing subjects (it never changes existing ones). It loads nine semester 3 subjects of AKTU B.Tech CSE:
 
 | Code | Subject | Source |
 | --- | --- | --- |

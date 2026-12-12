@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import AuthShell from "../auth-shell";
 import { api } from "../lib/api";
 
 export default function Login() {
@@ -21,11 +22,7 @@ export default function Login() {
   }
 
   return (
-    <main className="page page-center max-w-sm">
-      <div>
-        <h1 className="text-2xl font-bold">Welcome back</h1>
-        <p className="text-sm text-muted">Log in to continue studying.</p>
-      </div>
+    <AuthShell title="Welcome back" subtitle="Log in to continue studying.">
       <form onSubmit={submit} className="card flex flex-col gap-4">
         <label className="label">
           Email
@@ -39,8 +36,8 @@ export default function Login() {
         <button className="btn">Log in</button>
       </form>
       <p className="text-sm text-muted">
-        New here? <Link href="/register" className="link">Create an account</Link>
+        New here? <Link href="/register" className="link font-semibold">Create an account</Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }

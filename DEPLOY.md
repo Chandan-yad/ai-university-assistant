@@ -23,7 +23,7 @@ Edit `.env`:
 Then:
 
     docker compose up -d --build
-    docker compose exec api python -m app.seed                          # AKTU CSE semester 3 catalog (check your scheme, see README)
+    # the catalog (AKTU CSE semester 3, check your scheme, see README) is added by the api container on every start
     docker compose exec api python -m app.seed teacher you@kiet.edu KCS301 KCS302 KCS303
     docker compose exec api python -m app.seed notes you@kiet.edu        # optional: sample notes until real ones are uploaded
     docker compose exec api python -m app.seed papers you@kiet.edu       # optional: sample past papers (practice questions and badges)

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, type AttemptResult, type Practice, type Question } from "../../lib/api";
+import { Icon, Ring, Skeleton } from "../../ui";
 
-function QuestionCard({ q }: { q: Question }) {
+function QuestionCard({ q, n }: { q: Question; n: number }) {
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -25,31 +26,46 @@ function QuestionCard({ q }: { q: Question }) {
     }
   }
 
+  const percent = result && result.max_score ? (result.score / result.max_score) * 100 : 0;
+
   return (
-    <li className="card flex flex-col gap-3">
-      <div className="text-xs text-muted">
-        {q.source === "pyq" ? `Past paper: ${q.exam ?? ""} ${q.number ? `Q${q.number}` : ""}` : "AI-generated"}
-        {q.status === "pending" && " · not yet reviewed by a teacher"}
-        {q.marks ? ` · ${q.marks} marks` : ""}
+    <li className="card flex flex-col gap-4">
+      <div className="flex items-start gap-3">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand">{n}</span>
+        <div className="flex-1">
+          <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="chip">
+              {q.source === "pyq" ? `Past paper${q.exam ? `: ${q.exam}` : ""}${q.number ? ` Q${q.number}` : ""}` : "AI-generated"}
+            </span>
+            {q.marks ? <span className="rounded-full border px-2 py-0.5 font-semibold text-muted">{q.marks} marks</span> : null}
+            {q.status === "pending" && <span className="rounded-full bg-warn/15 px-2 py-0.5 font-semibold text-warn">Not reviewed by a teacher yet</span>}
+          </div>
+          <p className="font-medium leading-relaxed">{q.text}</p>
+        </div>
       </div>
-      <p>{q.text}</p>
-      <form onSubmit={submit} className="flex flex-col gap-2">
-        <textarea name="answer" required maxLength={5000} rows={4} placeholder="Write your answer…" className="input" />
-        <button disabled={busy} className="btn">
+      <form onSubmit={submit} className="flex flex-col gap-3">
+        <textarea name="answer" required maxLength={5000} rows={4} aria-label={`Your answer to question ${n}`} placeholder="Write your answer…" className="input" />
+        <button disabled={busy} className="btn self-start">
           {busy ? "Grading…" : result ? "Try again" : "Submit for grading"}
         </button>
       </form>
       {error && <p role="alert" className="error">{error}</p>}
       {result && (
-        <div className="flex flex-col gap-2 rounded-lg bg-brand-soft p-3 text-sm">
-          <p className="text-base font-bold">
-            Score: {result.score} / {result.max_score}
-          </p>
-          <p>{result.feedback}</p>
+        <div className="flex flex-col gap-3 rounded-xl border bg-brand-soft/40 p-4 text-sm">
+          <div className="flex items-center gap-4">
+            <Ring percent={percent} label={`${result.score}/${result.max_score}`} />
+            <div>
+              <div className="text-base font-bold">Score: {result.score} / {result.max_score}</div>
+              <p className="mt-0.5 text-muted">{result.feedback}</p>
+            </div>
+          </div>
           {result.model_answer && (
-            <details>
-              <summary className="link cursor-pointer">Model answer (AI-written, not reviewed)</summary>
-              <p className="mt-1 whitespace-pre-wrap text-muted">{result.model_answer}</p>
+            <details className="group">
+              <summary className="link flex cursor-pointer list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
+                <Icon name="right" size={16} className="transition group-open:rotate-90" />
+                Model answer (AI-written, not reviewed)
+              </summary>
+              <p className="mt-2 whitespace-pre-wrap leading-relaxed text-muted">{result.model_answer}</p>
             </details>
           )}
         </div>
@@ -74,24 +90,30 @@ export default function PracticePage() {
   }, [topicId, router]);
 
   return (
-    <main className="page">
+    <main className="page page-narrow">
       <Link href={practice ? `/subjects/${practice.subject_id}` : "/subjects"} className="back">
-        ← Back to subject
+        <Icon name="left" size={16} /> Back to subject
       </Link>
       {error && <p role="alert" className="error">{error}</p>}
-      {!practice && !error && <p className="text-muted">Preparing questions…</p>}
+      {!practice && !error && (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted">Preparing questions… the first time can take a few seconds.</p>
+          <Skeleton className="h-40" />
+          <Skeleton className="h-40" />
+        </div>
+      )}
       {practice && (
         <>
           <div>
             <span className="chip">{practice.unit}</span>
-            <h1 className="mt-1 text-2xl font-bold">{practice.topic}</h1>
+            <h1 className="h1 mt-2">{practice.topic}</h1>
           </div>
           {practice.questions.length === 0 && (
-            <p className="text-muted">No questions yet: there are no official notes for this subject to write them from.</p>
+            <p className="card text-sm text-muted">No questions yet: there are no official notes for this subject to write them from.</p>
           )}
-          <ul className="flex flex-col gap-3">
-            {practice.questions.map((q) => (
-              <QuestionCard key={q.id} q={q} />
+          <ul className="flex flex-col gap-4">
+            {practice.questions.map((q, i) => (
+              <QuestionCard key={q.id} q={q} n={i + 1} />
             ))}
           </ul>
         </>
