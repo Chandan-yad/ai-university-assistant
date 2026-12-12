@@ -1,0 +1,37 @@
+# Production on one server: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# (or put COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml in .env, so plain `docker compose` and
+# scripts/backup.sh use it too). Only Caddy is reachable from outside; the rest stay on the private network.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. study.example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # the certificate lives here: losing it means re-issuing
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - web
+
+  db:
+    restart: unless-stopped
+    ports: !reset []
+
+  api:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      COOKIE_SECURE: "true"
+      CORS_ORIGINS: https://${DOMAIN}
+
+  worker: {}
+
+  web:
+    restart: unless-stopped
+    ports: !reset []
+
+volumes:
+  caddy_data:

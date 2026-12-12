@@ -9,7 +9,7 @@ Plan: see `AI_University_Assistant_Blueprint_v2.docx`. Done so far: **M0 Foundat
     docker compose up --build
     docker compose exec api python -m app.seed
 
-Open http://localhost:3000. Services: `db` (Postgres + pgvector), `api` (applies migrations, then serves), `worker` (processes uploads), `web` (Next.js).
+Open http://localhost:3000. To put it on a server with HTTPS, see `DEPLOY.md`. Services: `db` (Postgres + pgvector), `api` (applies migrations, then serves), `worker` (processes uploads), `web` (Next.js).
 
 The first upload downloads the embedding model (BAAI/bge-small-en-v1.5, about 130 MB) into the `appdata` volume. Set `EMBEDDING_PROVIDER=fake` in `.env` to skip it for offline dev (search then works on word overlap only).
 
