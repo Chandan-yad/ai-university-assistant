@@ -27,7 +27,9 @@ if COOKIE_SECURE and JWT_SECRET == _DEV_SECRET:
     raise RuntimeError("Set JWT_SECRET when COOKIE_SECURE=true (production)")
 
 # --- AI assistant
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "anthropic")  # "anthropic" | "fake" (tests, offline dev)
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "anthropic")  # "anthropic" | "openai" (any compatible server) | "fake"
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")  # for provider "openai", e.g. http://localhost:11434/v1
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")  # for provider "openai"; Ollama needs none
 LLM_MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")  # cheap and fast; set claude-opus-5-5 for max quality
 # Cosine similarity (bge-small) below which we answer "not enough evidence" without calling the LLM.
 # Measured on a tiny sample: irrelevant queries ~0.44, relevant 0.64-0.77. Tune with the eval set.

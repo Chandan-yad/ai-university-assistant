@@ -1,12 +1,14 @@
 """LLM adapter: one function, `complete`. Provider is chosen by LLM_PROVIDER.
 
 anthropic (default): Claude via the official SDK; credentials come from the environment
-(`ant auth login` or ANTHROPIC_API_KEY). fake: deterministic, for tests and offline dev.
+(`ant auth login` or ANTHROPIC_API_KEY). openai: any OpenAI-compatible /chat/completions endpoint
+(Ollama, Gemini, Groq, OpenRouter...), set by LLM_BASE_URL. fake: deterministic, for tests and offline dev.
 """
 
 import json
 import logging
 import re
+import urllib.request
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -52,6 +54,38 @@ def _anthropic(system: str, user: str) -> LLMResult:
     return LLMResult(text, response.usage.input_tokens, response.usage.output_tokens)
 
 
+def _openai_compatible(system: str, user: str) -> LLMResult:
+    if not config.LLM_BASE_URL:
+        raise LLMUnavailable("LLM_BASE_URL is not set")
+    headers = {"Content-Type": "application/json"}
+    if config.LLM_API_KEY:  # Ollama ignores it, hosted providers need it
+        headers["Authorization"] = f"Bearer {config.LLM_API_KEY}"
+    request = urllib.request.Request(
+        f"{config.LLM_BASE_URL.rstrip('/')}/chat/completions",
+        data=json.dumps({
+            "model": config.LLM_MODEL,
+            "max_tokens": 1500,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        }).encode(),
+        headers=headers,
+    )
+    try:
+        # shortcut: no retries; a failed call is a 503 and the student asks again
+        with urllib.request.urlopen(request, timeout=120) as response:
+            body = json.load(response)
+        text = body["choices"][0]["message"]["content"] or ""
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:  # URLError and timeouts are OSError
+        log.warning("LLM call failed: %s", exc)
+        raise LLMUnavailable(str(exc)) from exc
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()  # reasoning models print their notes
+    usage = body.get("usage") or {}
+    return LLMResult(
+        text,
+        usage.get("prompt_tokens") or (len(system) + len(user)) // 4,  # not every server reports usage
+        usage.get("completion_tokens") or len(text) // 4,
+    )
+
+
 def _fake(system: str, user: str) -> LLMResult:
     """Deterministic stand-in. Quotes the first source; answers each TASK the way the real model would."""
     match = re.search(r'<source id="1"[^>]*>(.*?)</source>', user, re.DOTALL)
@@ -75,4 +109,6 @@ def _fake(system: str, user: str) -> LLMResult:
 def complete(system: str, user: str) -> LLMResult:
     if config.LLM_PROVIDER == "fake":
         return _fake(system, user)
+    if config.LLM_PROVIDER == "openai":
+        return _openai_compatible(system, user)
     return _anthropic(system, user)

@@ -157,6 +157,17 @@ def test_malformed_generation_is_a_503_and_leaves_no_questions(client, db, monke
     assert db.query(Question).count() == 0
 
 
+def test_a_reply_with_no_usable_question_is_a_503_not_an_empty_page(client, db, monkeypatch):
+    notes(db)
+    flat = ["Queue is a linear structure...", 5, "Queues are used in scheduling."]  # what a 7B model once returned
+    monkeypatch.setattr(llm, "complete", lambda *a: LLMResult(json.dumps(flat), 10, 5))
+    s = student_client(db)
+    assert s.post(f"/topics/{topic_id(db, 'Stack operations')}/practice").status_code == 503
+    assert db.query(Question).count() == 0
+    monkeypatch.setattr(llm, "complete", lambda *a: LLMResult("[]", 10, 5))  # an honest empty list is not an error
+    assert s.post(f"/topics/{topic_id(db, 'Stack operations')}/practice").json()["questions"] == []
+
+
 def test_topic_of_another_semester_is_404(client, db):
     notes(db)
     outsider = student_client(db, "o@example.com", semester=1)
