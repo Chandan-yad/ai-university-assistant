@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, type TeacherQuestion } from "../../lib/api";
+import { Icon } from "../../ui";
 
 export default function ReviewPage() {
   const { subjectId } = useParams<{ subjectId: string }>();
@@ -32,16 +33,18 @@ export default function ReviewPage() {
   }
 
   return (
-    <main className="page">
-      <Link href={`/subjects/${subjectId}`} className="back">← Back to subject</Link>
-      <h1 className="text-2xl font-bold">Review practice questions</h1>
+    <main className="page page-narrow">
+      <Link href={`/subjects/${subjectId}`} className="back"><Icon name="left" size={16} /> Back to subject</Link>
+      <div><p className="eyebrow">Teacher</p><h1 className="h1">Review practice questions</h1></div>
       <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Show questions with status" className="input w-40">
         <option value="pending">Pending</option>
         <option value="approved">Approved</option>
         <option value="rejected">Rejected</option>
       </select>
       {error && <p role="alert" className="error">{error}</p>}
-      {questions?.length === 0 && <p className="text-muted">Nothing here.</p>}
+      {questions?.length === 0 && (
+        <div className="card flex flex-col items-center gap-2 py-10 text-center text-sm text-muted"><Icon name="check" size={28} />Nothing here. You are all caught up.</div>
+      )}
       <ul className="flex flex-col gap-3">
         {questions?.map((q) => (
           <li key={q.id} className="card flex flex-col gap-2">
@@ -58,10 +61,10 @@ export default function ReviewPage() {
             )}
             <div className="flex gap-3 text-sm">
               {status !== "approved" && (
-                <button onClick={() => review(q.id, "approved")} className="btn py-1">Approve</button>
+                <button onClick={() => review(q.id, "approved")} className="btn py-2"><Icon name="check" size={16} /> Approve</button>
               )}
               {status !== "rejected" && (
-                <button onClick={() => review(q.id, "rejected")} className="btn-ghost">Reject</button>
+                <button onClick={() => review(q.id, "rejected")} className="btn-ghost text-bad"><Icon name="trash" size={15} /> Reject</button>
               )}
             </div>
           </li>

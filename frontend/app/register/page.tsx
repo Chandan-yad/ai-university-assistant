@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import AuthShell from "../auth-shell";
 import { api } from "../lib/api";
 
 type Program = { id: number; university: string; name: string };
@@ -33,11 +34,7 @@ export default function Register() {
   }
 
   return (
-    <main className="page page-center max-w-sm">
-      <div>
-        <h1 className="text-2xl font-bold">Create your account</h1>
-        <p className="text-sm text-muted">Use your college email if one is required.</p>
-      </div>
+    <AuthShell title="Create your account" subtitle="Use your college email if one is required.">
       <form onSubmit={submit} className="card flex flex-col gap-4">
         <label className="label">
           Email
@@ -79,8 +76,8 @@ export default function Register() {
         <button className="btn">Sign up</button>
       </form>
       <p className="text-sm text-muted">
-        Have an account? <Link href="/login" className="link">Log in</Link>
+        Have an account? <Link href="/login" className="link font-semibold">Log in</Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }
