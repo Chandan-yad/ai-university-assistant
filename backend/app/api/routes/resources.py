@@ -1,6 +1,7 @@
 import os
 import uuid
 from datetime import datetime
+from urllib.parse import quote
 
 from fastapi import (
     APIRouter,
@@ -20,13 +21,13 @@ from app.api.deps import current_user
 from app.core import config
 from app.db.session import get_db
 from app.models import Chunk, Resource, Unit, User
-from app.services import storage
+from app.services import office, storage
 from app.services.access import can_see_subject, visible_resources
 
 router = APIRouter(prefix="/resources", tags=["resources"])
 
 KINDS = {"notes", "pyq", "syllabus"}
-EXTENSIONS = {".pdf", ".txt"}
+EXTENSIONS = {".pdf", ".txt", ".docx", ".pptx"}
 
 
 class ResourceOut(BaseModel):
@@ -57,6 +58,8 @@ def _check_content(ext: str, data: bytes) -> None:
     """Trust the bytes, not the filename or the browser's content-type."""
     if ext == ".pdf" and not data.startswith(b"%PDF-"):
         raise HTTPException(415, "That file is not a valid PDF")
+    if ext in office.MAIN_PART and not office.is_valid(ext, data):
+        raise HTTPException(415, f"That file is not a valid {ext[1:].upper()} (old .doc/.ppt files are not supported)")
     if ext == ".txt":
         try:
             if b"\x00" in data:
@@ -107,7 +110,7 @@ def upload(
     filename = os.path.basename(file.filename or "")[:200]
     ext = os.path.splitext(filename)[1].lower()
     if ext not in EXTENSIONS:
-        raise HTTPException(415, "Only PDF and TXT files are supported for now")
+        raise HTTPException(415, "Only PDF, DOCX, PPTX and TXT files are supported")
     data = file.file.read(config.MAX_UPLOAD_BYTES + 1)
     if len(data) > config.MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"File is larger than {config.MAX_UPLOAD_BYTES // 2**20} MB")
@@ -142,7 +145,12 @@ def get_resource(resource_id: int, user: User = Depends(current_user), db: Sessi
     return _out(_get_visible(db, user, resource_id), user)
 
 
-MEDIA_TYPES = {".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8"}
+MEDIA_TYPES = {
+    ".pdf": "application/pdf",
+    ".txt": "text/plain; charset=utf-8",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
 
 
 @router.get("/{resource_id}/file")
@@ -157,7 +165,12 @@ def get_file(resource_id: int, user: User = Depends(current_user), db: Session =
     return Response(
         data,
         media_type=MEDIA_TYPES[ext],
-        headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"},
+        headers={
+            # browsers can't show Office files inline, so those download under their real name
+            "Content-Disposition": "inline" if ext in {".pdf", ".txt"}
+            else f"attachment; filename*=UTF-8''{quote(resource.filename)}",
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 

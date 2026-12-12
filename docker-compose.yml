@@ -2,6 +2,7 @@ x-backend-env: &backend-env
   DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
   EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
   SENTRY_DSN: ${SENTRY_DSN:-}
+  OCR_MAX_PAGES: ${OCR_MAX_PAGES:-60}
 
 services:
   db:

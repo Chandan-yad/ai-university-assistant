@@ -24,6 +24,8 @@ function Reader() {
   }, [id, router]);
 
   const isPdf = resource?.filename.toLowerCase().endsWith(".pdf");
+  // browsers cannot show Word or PowerPoint files inline; the assistant still answers from their text
+  const canPreview = isPdf || resource?.filename.toLowerCase().endsWith(".txt");
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-4 p-6">
@@ -46,13 +48,20 @@ function Reader() {
                   />
                 </label>
               )}
-              {/* key forces a reload, because changing only #page does not move an open viewer */}
-              <iframe
-                key={page}
-                src={`/api/resources/${id}/file${isPdf ? `#page=${page}` : ""}`}
-                title={resource.title}
-                className="h-[80vh] w-full rounded border"
-              />
+              {canPreview ? (
+                /* key forces a reload, because changing only #page does not move an open viewer */
+                <iframe
+                  key={page}
+                  src={`/api/resources/${id}/file${isPdf ? `#page=${page}` : ""}`}
+                  title={resource.title}
+                  className="h-[80vh] w-full rounded border"
+                />
+              ) : (
+                <div className="rounded border p-4 text-sm">
+                  <p className="mb-2 text-zinc-600">This file type has no in-browser preview. You can still ask questions about it.</p>
+                  <a href={`/api/resources/${id}/file`} className="underline">Download {resource.filename}</a>
+                </div>
+              )}
             </div>
             <AskPanel
               documentId={resource.id}
