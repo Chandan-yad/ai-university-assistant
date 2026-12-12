@@ -44,6 +44,8 @@ CI runs the same against a service container. Tests never call a real model (`LL
 
 Set `ANTHROPIC_API_KEY` in `.env` (or run `ant auth login` outside Docker); `LLM_MODEL` defaults to `claude-haiku-5-5`. Each student has a `DAILY_TOKEN_LIMIT` (429 when reached) and every answer can be rated 👍/👎. Without a key the API answers 503; `LLM_PROVIDER=fake` runs the pipeline offline.
 
+**No paid key:** `LLM_PROVIDER=openai` talks to any OpenAI-compatible `/chat/completions` server, so a local Ollama model or a free tier (Gemini, Groq) works; see `.env.example` for the settings. Smaller models follow the "cite your sources, answer only from them" rules and the JSON format of practice questions and grading less reliably, so check a few answers by hand and read the 503s: a malformed grading reply is refused, not stored. Token counts fall back to an estimate when a server reports none, so the daily limit still applies.
+
 The reader (`/read/<id>`) shows the original file next to a panel that answers from that file only and knows which page you are on. The page jump uses the browser's built-in PDF viewer, so the app cannot read the page you scroll to: type it in the box, or click a citation.
 
 ### Retrieval eval
