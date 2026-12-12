@@ -1,0 +1,16 @@
+SAMPLE NOTES for KAS302 Mathematics IV. Written to try out the app; not official AKTU material. Replace with the real notes.
+
+Unit I: Partial Differential Equations
+A partial differential equation (PDE) has an unknown function of two or more variables and its partial derivatives. It is formed by eliminating arbitrary constants or arbitrary functions from a relation. Lagrange's linear equation Pp + Qq = R is solved through the auxiliary equations dx/P = dy/Q = dz/R. Charpit's method solves non-linear first order equations f(x, y, z, p, q) = 0 by finding a second relation that is compatible with it.
+
+Unit II: Applications of PDE
+The wave equation u_tt = c squared u_xx describes a vibrating string, the heat equation u_t = c squared u_xx describes conduction of heat in a rod and Laplace's equation u_xx + u_yy = 0 describes steady state. They are solved by separation of variables: write u = X(x)T(t), get two ordinary differential equations and fit the boundary conditions with Fourier series.
+
+Unit III: Statistical Techniques
+Moments describe the shape of data: skewness measures asymmetry and kurtosis measures peakedness. Curve fitting by the method of least squares chooses the constants that make the sum of squared errors smallest. The correlation coefficient r lies between -1 and 1 and measures linear association; regression lines predict one variable from the other.
+
+Unit IV: Probability and Distributions
+Probability is the ratio of favourable to total outcomes. A random variable maps outcomes to numbers. The binomial distribution gives the number of successes in n independent trials with success probability p, with mean np and variance npq. The Poisson distribution models rare events with mean and variance both equal to lambda. The normal distribution is bell shaped and symmetric about its mean; a standard normal variable has mean 0 and variance 1.
+
+Unit V: Hypothesis Testing
+A null hypothesis is tested against an alternative at a level of significance such as 5 percent. The test of significance compares a sample statistic with its expected value: the z test for large samples, the t test for the mean of a small sample and the chi-square test for goodness of fit and independence of attributes. If the computed value exceeds the critical value, the null hypothesis is rejected.

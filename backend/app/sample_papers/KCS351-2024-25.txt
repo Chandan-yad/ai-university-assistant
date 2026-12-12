@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS351 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. What is the time complexity of selection sort?
+b. Why does merge sort need extra memory?
+c. Differentiate between linear search and binary search.
+d. What is stack underflow?
+e. How is a queue empty condition checked in a linked list?
+f. What is the use of the free function in C?
+g. State the property of a binary search tree.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Write a C program for bubble sort and count the number of swaps.
+b. Write a C program for quick sort using recursion.
+c. Write a C program to implement a circular queue using a linked list.
+d. Write a C program for inorder, preorder and postorder traversal of a binary tree.
+e. Write a C program to find the shortest path from a source using Dijkstra's algorithm.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Write a C program to implement a stack using a linked list.
+b. Write a C program to search a key in an array using linear search and report its position.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Write a C program for depth first search of a graph using adjacency lists.
+b. Write a C program to find a minimum spanning tree using Prim's algorithm.

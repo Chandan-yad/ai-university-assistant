@@ -85,9 +85,7 @@ Known limits: extraction is rule-based, so two-column or scanned papers come out
 
 ## Roles
 
-Everyone who signs up is a **student**. To make someone a teacher (they must register first):
-
-    docker compose exec api python -m app.seed teacher teacher@example.com KCS301 KCS302
+Everyone who signs up is a **student**. Faculty and admin accounts are created by an admin in the app (*Admin dashboard > People*); the first admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. On the server, `python -m app.seed teacher EMAIL KCS301 KCS302` and `python -m app.seed admin EMAIL` still work for people who already registered.
 
 Teachers upload official material to their subjects; students upload private files only they can see. Set `ALLOWED_EMAIL_DOMAIN=kiet.edu` to restrict sign-up to college emails.
 
@@ -102,19 +100,19 @@ The api container runs `python -m app.seed` on every start, so each update adds 
 
 The official PDF is "Evaluation Scheme & Syllabus for B.Tech. 2nd Year (CS/CSE/CSIT)", AICTE model curriculum, effective 2019-20 (aktu.ac.in). **Check that your batch is on this scheme**: newer AKTU batches use other codes (BCS301 for Data Structure, BCC301/BCC302 for Cyber Security/Python, BAS301/BAS303 for Technical Communication/Maths IV). If yours does, edit `AKTU_CATALOG` in `backend/app/seed.py`. Computer System Security (KNC301), Universal Human Values and the Mini Project are not loaded.
 
-`python -m app.seed sample` loads the invented outline the tests use (codes `KCS-301`...), and `python -m app.seed notes TEACHER_EMAIL` uploads three short **sample notes** (`backend/app/sample_notes/`, written for testing, not official) as official material of those subjects, so there is something to ask questions about before real notes exist. Delete them from the subject page when real notes arrive.
+`python -m app.seed sample` loads the invented outline the tests use (codes `KCS-301`...), and the api container also loads short **sample notes** for all nine subjects (unless `LOAD_SAMPLE_MATERIAL=false`; `python -m app.seed notes TEACHER_EMAIL` loads them for a teacher account) (`backend/app/sample_notes/`, written for testing, not official) as official material of those subjects, so there is something to ask questions about before real notes exist. They are written for testing; delete them from the subject page when real notes arrive.
 
-`python -m app.seed papers TEACHER_EMAIL` does the same with two invented past papers per subject (`backend/app/sample_papers/`, AKTU-style layout, not real papers). The worker turns them into practice questions and the "Asked before" badges on topics.
+The same goes for two invented past papers per subject (`python -m app.seed papers TEACHER_EMAIL`) (`backend/app/sample_papers/`, AKTU-style layout, not real papers). The worker turns them into practice questions and the "Asked before" badges on topics.
 
 ### Roles
 
-There is one login page. What you see depends on the account's role:
+Each role has its own login tab (Student, Faculty, Admin) and its own dashboard. A tab only admits accounts of its role, so a student cannot get in through the Admin tab, and every API route checks the role again on the server.
 
-- **student** (what everyone gets when they sign up): sees the subjects of their program and semester, asks questions, practises, uploads private files.
-- **teacher**: made by an admin or on the server with `python -m app.seed teacher EMAIL KCS301 KCS302`. Sees only the assigned subjects, uploads official notes and papers, reviews generated questions. The header shows a "Teacher" badge.
-- **admin**: `python -m app.seed admin EMAIL`. Same as a teacher but for every subject.
+- **student** (sign up on the site): home page `/subjects`. Sees the subjects of their program and semester, asks questions, practises, tracks progress, uploads private files.
+- **faculty** (created by an admin): home page `/faculty`. Sees only the subjects an admin assigned, uploads official notes and papers there, reviews generated questions.
+- **admin** (first one from `.env`): home page `/admin`. Overview numbers, People (create faculty or admin accounts, choose subjects, reset a password), and every subject with the same upload and review tools. Admins can also delete any official file, including the sample ones.
 
-The person must sign up first; the command only changes their role. There is no in-app screen for promoting users yet.
+A password reset is done by an admin (People > open the person > new password). There is no self-service "forgot password" yet.
 
 ## Layout
 

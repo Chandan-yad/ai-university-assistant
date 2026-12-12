@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS352 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Write the sum and carry out equations of a full adder.
+b. How is a Gray code number converted to binary?
+c. What is the use of an enable line in a register?
+d. What is the use of a decoder in memory addressing?
+e. What is a do not care condition?
+f. Why is two's complement used for subtraction?
+g. What is a control word?
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Implement a full adder using a 3-8 decoder and OR gates.
+b. Design a Gray to binary converter for four bits and test it.
+c. Implement an 8x1 multiplexer using two 4x1 multiplexers.
+d. Explain the construction of the 8-bit ALU and the generation of its flags.
+e. Design a hardwired control unit for a small set of instructions.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Design a half subtractor and write its truth table.
+b. Explain the working of a JK flip-flop and write its excitation table.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Design a microprogrammed control unit with a control memory for four instructions.
+b. Explain the fetch, decode and execute steps of the simple computer designed in the lab.

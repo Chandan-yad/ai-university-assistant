@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { Icon, type IconName } from "./ui";
 
+const PORTALS: { role: string; href: string; icon: IconName; title: string; text: string; cta: string }[] = [
+  { role: "student", href: "/login", icon: "user", title: "Student", text: "Ask questions, practise past-paper topics and track your progress.", cta: "Student login" },
+  { role: "teacher", href: "/login?role=teacher", icon: "book", title: "Faculty", text: "Upload notes and papers for your subjects and review practice questions.", cta: "Faculty login" },
+  { role: "admin", href: "/login?role=admin", icon: "shield", title: "Admin", text: "Create faculty accounts, assign subjects and watch the whole system.", cta: "Admin login" },
+];
+
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "quote", title: "Answers with sources", text: "Every answer shows the page of your notes it came from. If the notes do not cover it, the assistant says so instead of guessing." },
   { icon: "pen", title: "Practice that gets graded", text: "Past-paper and teacher-approved questions for every topic. Write your answer and get a score with feedback." },
@@ -60,6 +66,24 @@ export default function Home() {
               <span className="text-muted">· page 12</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+        <h2 className="h2 mb-4">Choose your login</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {PORTALS.map((p) => (
+            <Link key={p.role} href={p.href} className="card card-hover flex flex-col gap-3">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-soft text-brand">
+                <Icon name={p.icon} size={22} />
+              </span>
+              <h3 className="font-semibold">{p.title}</h3>
+              <p className="text-sm leading-relaxed text-muted">{p.text}</p>
+              <span className="mt-auto flex items-center gap-1 text-sm font-semibold text-brand">
+                {p.cta} <Icon name="right" size={16} />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 

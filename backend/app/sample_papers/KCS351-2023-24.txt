@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS351 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Differentiate between bubble sort and selection sort.
+b. What is the best case time of insertion sort?
+c. State two conditions for binary search to work.
+d. What is a stack overflow in an array implementation?
+e. Define a circular queue and give its full condition.
+f. What is a null pointer in a linked list node?
+g. Name the three depth first traversals of a binary tree.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Write a C program to sort an array using insertion sort without recursion.
+b. Write a C program for merge sort using recursion and show its output.
+c. Write a C program to implement a stack using an array with push, pop and display.
+d. Write a C program to implement a queue using a linked list.
+e. Write a C program to insert and delete a node in a binary search tree.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Write a C program for binary search and trace it on a sorted array of ten elements.
+b. Explain how quick sort chooses a pivot and write its partition function.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Write a C program to implement a circular queue using an array.
+b. Write a C program for breadth first search of a graph stored as an adjacency matrix.

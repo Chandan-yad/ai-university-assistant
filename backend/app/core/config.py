@@ -23,6 +23,13 @@ TOKEN_DAYS = 7
 # If set (e.g. "kiet.edu"), only emails from this domain can register.
 ALLOWED_EMAIL_DOMAIN = os.getenv("ALLOWED_EMAIL_DOMAIN", "").lower()
 
+# The first admin account, created (once) when the API starts. Admins then create faculty accounts in the app.
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+# Load the invented sample notes and past papers (owned by a system account) on every start. Set to
+# "false" once you have real material.
+LOAD_SAMPLE_MATERIAL = os.getenv("LOAD_SAMPLE_MATERIAL", "true").lower() != "false"
+
 if COOKIE_SECURE and JWT_SECRET == _DEV_SECRET:
     raise RuntimeError("Set JWT_SECRET when COOKIE_SECURE=true (production)")
 

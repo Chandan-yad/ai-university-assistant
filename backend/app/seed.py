@@ -1,6 +1,7 @@
 """Seed the catalog and manage teachers and admins.
 
-    python -m app.seed                          # load the AKTU CSE semester 3 catalog (idempotent)
+    python -m app.seed                          # AKTU CSE semester 3 catalog, the first admin (ADMIN_EMAIL and
+                                                # ADMIN_PASSWORD) and sample notes and papers; all idempotent
     python -m app.seed sample                   # load the invented sample outline (tests, throwaway demos)
     python -m app.seed notes EMAIL              # upload the sample notes as official material, owned by a teacher
     python -m app.seed papers EMAIL             # same for the sample past papers (they become practice questions)
@@ -13,6 +14,7 @@ this scheme (subject codes KCS301-303) before relying on it; newer batches may u
 The sample notes in app/sample_notes are written for testing and are not official material.
 """
 
+import secrets
 import sys
 import uuid
 from pathlib import Path
@@ -20,6 +22,9 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.routes.admin import SYSTEM_EMAIL
+from app.core import config
+from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models import Program, Resource, Subject, TeacherSubject, Topic, Unit, User
 from app.services import storage
@@ -232,6 +237,27 @@ def load_sample_papers(db: Session, email: str) -> int:
     return _upload_samples(db, email, SAMPLE_PAPERS, "pyq", "paper")
 
 
+def ensure_admin(db: Session, email: str, password: str) -> None:
+    """The first admin, from ADMIN_EMAIL / ADMIN_PASSWORD. An existing account keeps its password."""
+    if len(password) < 8:
+        sys.exit("ADMIN_PASSWORD must be at least 8 characters")
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        db.add(User(email=email, password_hash=hash_password(password), role="admin"))
+    else:
+        user.role = "admin"
+    db.commit()
+
+
+def load_samples_as_system(db: Session) -> int:
+    """Sample notes and papers for every subject, owned by an account nobody can log in as (random password)."""
+    owner = db.scalar(select(User).where(User.email == SYSTEM_EMAIL))
+    if owner is None:
+        db.add(User(email=SYSTEM_EMAIL, password_hash=hash_password(secrets.token_urlsafe(32)), role="teacher"))
+        db.commit()
+    return load_sample_notes(db, SYSTEM_EMAIL) + load_sample_papers(db, SYSTEM_EMAIL)
+
+
 def make_admin(db: Session, email: str) -> None:
     user = db.scalar(select(User).where(User.email == email.lower()))
     if user is None:
@@ -261,6 +287,11 @@ if __name__ == "__main__":
         if not args:
             seed_catalog(session, AKTU_CATALOG)
             print("AKTU catalog seeded")
+            if config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
+                ensure_admin(session, config.ADMIN_EMAIL, config.ADMIN_PASSWORD)
+                print(f"Admin account ready: {config.ADMIN_EMAIL}")
+            if config.LOAD_SAMPLE_MATERIAL:
+                print(f"{load_samples_as_system(session)} new sample files queued")
         elif args == ["sample"]:
             seed_catalog(session)
             print("Sample catalog seeded")

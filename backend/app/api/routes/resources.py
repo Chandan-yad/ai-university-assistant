@@ -46,9 +46,14 @@ class ResourceOut(BaseModel):
     mine: bool = False
 
 
+def _can_manage(resource: Resource, user: User) -> bool:
+    """The uploader, or an admin for official files (e.g. the sample material owned by the system account)."""
+    return resource.owner_id == user.id or (user.role == "admin" and resource.visibility == "official")
+
+
 def _out(resource: Resource, user: User) -> ResourceOut:
     out = ResourceOut.model_validate(resource)
-    out.mine = resource.owner_id == user.id
+    out.mine = _can_manage(resource, user)
     if not out.mine:
         out.error = None  # failure details are for the uploader only
     return out
@@ -177,7 +182,7 @@ def get_file(resource_id: int, user: User = Depends(current_user), db: Session =
 @router.post("/{resource_id}/retry", response_model=ResourceOut)
 def retry(resource_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     resource = _get_visible(db, user, resource_id)
-    if resource.owner_id != user.id:
+    if not _can_manage(resource, user):
         raise HTTPException(403, "Only the uploader can retry")
     if resource.status != "failed":
         raise HTTPException(409, "Only failed uploads can be retried")
@@ -189,7 +194,7 @@ def retry(resource_id: int, user: User = Depends(current_user), db: Session = De
 @router.delete("/{resource_id}", status_code=204)
 def delete_resource(resource_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     resource = _get_visible(db, user, resource_id)
-    if resource.owner_id != user.id:
+    if not _can_manage(resource, user):
         raise HTTPException(403, "Only the uploader can delete")
     key = resource.object_key
     db.execute(delete(Chunk).where(Chunk.resource_id == resource.id))

@@ -1,0 +1,16 @@
+SAMPLE NOTES for KNC302 Python Programming. Written to try out the app; not official AKTU material. Replace with the real notes.
+
+Unit I: Introduction to Python
+Python is an interpreted, dynamically typed language. A variable is created by assignment and has no declared type: x = 5 makes x an integer. Operators are arithmetic (+, -, *, /, //, %, **), comparison, logical (and, or, not) and assignment. Python marks blocks by indentation, not braces, so every statement in a block must be indented the same amount. The numeric types are int, float, complex and bool; int has no fixed size limit.
+
+Unit II: Program Flow Control
+The if, elif and else statements choose between blocks. A for loop iterates over a range, a string, a list or the keys of a dictionary: for i in range(1, 10, 2). A while loop repeats as long as its condition is true. break leaves the loop, continue skips to the next iteration and pass does nothing. The else part of a loop runs only when the loop ended without break.
+
+Unit III: Complex Data Types and Functions
+A string is an immutable sequence of characters with methods such as upper, split, join, find and replace. A list is a mutable ordered collection; slicing a[1:4] gives a part of it and a[::-1] reverses it. A tuple is an immutable sequence. A dictionary stores key value pairs with fast lookup by key; keys must be hashable. A function is defined with def, may have default arguments, keyword arguments and a return value; lambda creates a small unnamed function. A function that calls itself is recursive.
+
+Unit IV: File Operations
+open(name, mode) returns a file object; modes are r, w, a and b for binary. read() returns the whole file, readline() one line and readlines() a list of lines. write() writes a string and writelines() writes a list of strings. The file pointer marks the current position; tell() reports it and seek(offset) moves it. The with statement closes the file automatically, even if an error occurs.
+
+Unit V: Packages and GUI
+NumPy provides fast n-dimensional arrays. pandas provides the DataFrame for tables of data. matplotlib draws line, bar and scatter plots with pyplot. A module is one .py file and a package is a folder of modules; they are loaded with import. Tkinter is the standard GUI toolkit: a window is made with Tk(), widgets such as Label, Button and Entry are placed with pack or grid, and mainloop() starts the event loop.

@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS353 (2023-24). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Name the ICs for AND, OR and NOT gates.
+b. Why are NAND and NOR called universal gates?
+c. Define a minterm and a maxterm.
+d. What does J = K = 1 do in a JK flip-flop?
+e. What is a priority encoder?
+f. What is the supply voltage of TTL ICs?
+g. Differentiate between synchronous and asynchronous counters.
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Verify the truth tables of AND, OR, NOT, NAND, NOR and XOR gates using ICs.
+b. Express a three variable Boolean function in SOP and POS form and implement it.
+c. Verify the state tables of RS, JK, T and D flip-flops.
+d. Design a 4:1 multiplexer and a 1:4 demultiplexer and verify them.
+e. Design a 4-bit asynchronous counter using JK flip-flops.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Implement a 3-8 decoder using logic gates and verify its truth table.
+b. Explain the data sheet of a gate IC: pin diagram, voltage and logic levels.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Use the 7483 IC to build a 4-bit parallel adder and test three sums.
+b. Design a 4-bit synchronous counter and compare it with a ripple counter.

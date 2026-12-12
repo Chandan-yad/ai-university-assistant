@@ -1,0 +1,24 @@
+SAMPLE PAPER KCS353 (2024-25). Invented for trying out the app; not an official AKTU paper. Replace with real papers.
+Section A
+1. Attempt all questions in brief. 2 x 7 = 14
+a. Name the IC for a 2 input XOR gate.
+b. What is a Karnaugh map used for?
+c. What is the forbidden input of an RS flip-flop?
+d. What is a decoder?
+e. What does a demultiplexer do?
+f. What is a carry in an adder?
+g. How many states does a 4-bit counter have?
+Section B
+2. Attempt any three of the following: 7 x 3 = 21
+a. Build a half adder and a full adder from gates and verify their truth tables.
+b. Simplify a four variable function with a Karnaugh map and implement it with NAND gates only.
+c. Explain the working of the D and T flip-flops with their state tables.
+d. Design an encoder using logic gates and explain the priority encoder.
+e. Design a 4-bit synchronous counter using T flip-flops.
+Section C
+3. Attempt any one part of the following: 7 x 1 = 7
+a. Verify the truth table of a 4:1 multiplexer built from gates.
+b. Convert a JK flip-flop into a T flip-flop and verify it.
+4. Attempt any one part of the following: 7 x 1 = 7
+a. Use the 7483 IC as a 4-bit subtractor and test it with two examples.
+b. Design a mod-10 counter and draw its timing diagram.

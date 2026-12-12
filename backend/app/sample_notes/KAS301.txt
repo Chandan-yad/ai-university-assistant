@@ -1,0 +1,16 @@
+SAMPLE NOTES for KAS301 Technical Communication. Written to try out the app; not official AKTU material. Replace with the real notes.
+
+Unit I: Fundamentals of Technical Communication
+Communication is the exchange of information between a sender and a receiver through a channel, with feedback. Technical communication is clear, accurate and audience centred. Types are verbal and non-verbal, and formal and informal; formal communication flows downward, upward and horizontally. Barriers include noise, poor listening, jargon, cultural differences and emotional blocks. Voice dynamics means using pitch, pace, volume and pauses well when speaking.
+
+Unit II: Career Building
+A resume is a short document that matches the skills of the candidate to the job; it has a heading, objective, education, skills, projects and experience, and is limited to one or two pages. A cover letter introduces the resume. An interview has preparation, the interview itself and follow up; candidates should research the company and answer with examples. Networking means building professional contacts, for example through LinkedIn and events.
+
+Unit III: Technical Writing
+A technical report has a title page, abstract, introduction, method, results, conclusion and references. A proposal asks for approval or funding and states the problem, the plan, the schedule and the cost. A manual tells the user how to install or operate a product in clear numbered steps. A research paper presents original work with a literature review, method, results and citations.
+
+Unit IV: Business Correspondence and Presentations
+A business letter has a letterhead, date, inside address, salutation, subject line, body, complimentary close and signature; the common layouts are block and modified block. Letters of inquiry, complaint, order and adjustment each have a fixed purpose. An oral presentation has an opening, a body and a closing. Good strategy means knowing the audience, using few words per slide, practising and managing questions.
+
+Unit V: Language and Style
+Technical style is concise, objective and uses the active voice where possible. Prefer short sentences and the plain word, avoid redundancy and keep tenses consistent. Editing improves structure and wording; proofreading corrects spelling, punctuation and typing errors at the end. Paragraphs have one main idea stated in a topic sentence.

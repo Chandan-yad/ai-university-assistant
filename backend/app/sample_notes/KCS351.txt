@@ -1,0 +1,24 @@
+SAMPLE NOTES for KCS351 Data Structures Using C Lab. Written to try out the app; not official AKTU material. Replace with the real lab manual.
+
+Experiment: Sorting algorithms, non-recursive
+Bubble sort, selection sort and insertion sort are written with loops only. Bubble sort compares neighbours and swaps them when they are out of order; after pass i the i largest elements are in place. Selection sort finds the smallest element of the unsorted part and swaps it to the front. Insertion sort takes the next element and shifts larger elements right until its place is found. All three take O(n squared) comparisons in the worst case; insertion sort takes O(n) on an already sorted array.
+Viva: Which of the three is stable? Why does insertion sort do well on nearly sorted data?
+
+Experiment: Sorting algorithms, recursive
+Quick sort and merge sort are written as recursive functions. Quick sort partitions the array around a pivot and calls itself on the two sides; merge sort splits the array in halves, sorts each half and merges them with a temporary array. Recursion needs a base case, which is an array of zero or one element.
+Viva: What is the worst case of quick sort and how can the pivot choice avoid it?
+
+Experiment: Searching algorithm
+Linear search checks each element in turn and works on any array. Binary search needs a sorted array: it compares the key with the middle element and continues in the left or right half, so it takes O(log n). The program reads the key and prints its index or a not found message.
+
+Experiment: Stack, queue and circular queue using an array
+A stack keeps a top index: push increments it after checking for overflow, pop reads the element and decrements it after checking for underflow. A queue keeps front and rear indexes. A circular queue moves the rear with rear = (rear + 1) % size so freed slots at the front are reused; it is full when (rear + 1) % size equals front.
+
+Experiment: Stack, queue and circular queue using a linked list
+Each node holds data and a next pointer allocated with malloc. For a stack, push and pop work at the head of the list. For a queue, enqueue adds at the tail and dequeue removes from the head, so both front and rear pointers are kept. Memory is released with free to avoid leaks. A linked implementation has no fixed size limit.
+
+Experiment: Binary tree, traversal and binary search tree
+A node has data, a left child and a right child. In a binary search tree every key in the left subtree is smaller and every key in the right subtree is larger. Insertion walks down from the root and attaches the new node at a null link. Deleting a node with two children replaces it with its inorder successor. Inorder traversal of a binary search tree gives the keys in sorted order; preorder and postorder are the other two traversals.
+
+Experiment: Graph implementation, BFS, DFS, spanning tree and shortest path
+The graph is stored as an adjacency matrix or adjacency lists. Breadth first search uses a queue; depth first search uses recursion or a stack. Prim's or Kruskal's algorithm builds a minimum spanning tree and Dijkstra's algorithm finds the shortest paths from a source when no edge weight is negative.
