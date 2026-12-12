@@ -38,3 +38,7 @@ DAILY_TOKEN_LIMIT = int(os.getenv("DAILY_TOKEN_LIMIT", "60000"))
 # --- launch safety
 MAX_PRIVATE_FILES = int(os.getenv("MAX_PRIVATE_FILES", "30"))  # per student; teachers are not capped
 SENTRY_DSN = os.getenv("SENTRY_DSN", "")  # empty = error tracking off
+
+# Scanned PDFs: pages with no text layer are read with Tesseract when it is installed (the Docker image has it).
+# Slow (a few seconds a page), so the worker stops after this many pages per file.
+OCR_MAX_PAGES = int(os.getenv("OCR_MAX_PAGES", "60"))

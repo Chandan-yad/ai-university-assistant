@@ -134,7 +134,7 @@ export default function Resources({ subjectId }: { subjectId: number }) {
         <div className="font-medium">
           {official ? "Upload official material" : "Upload a private file (only you can see it)"}
         </div>
-        <input name="file" type="file" accept=".pdf,.txt" required />
+        <input name="file" type="file" accept=".pdf,.docx,.pptx,.txt" required />
         <select name="kind" className="rounded border p-2">
           <option value="notes">Notes</option>
           <option value="pyq">Previous-year paper</option>
